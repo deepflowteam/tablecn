@@ -1,0 +1,242 @@
+import { untrack } from 'svelte';
+import { type Atom, createAtom } from '@tanstack/svelte-store';
+import {
+  constructAggregationFn,
+  createTable,
+  getInitialTableState,
+  tableFeatures,
+  type TableOptions,
+  type TableState,
+} from '@tanstack/svelte-table';
+import {
+  type ST_ColumnDef,
+  type ST_DefinedTableOptions,
+  type ST_NeutralPartPropTypes,
+  type ST_RowData,
+  type ST_StatefulTableOptions,
+  type ST_TableInstance,
+  type ST_TableOptions,
+  type ST_TableState,
+} from '@/components/ui/shadcn-table/types';
+import {
+  type ST_Features,
+  stFeatures,
+} from '@/components/ui/shadcn-table/features/stFeatures';
+import { ST_DEFAULT_VIEW_SETTINGS } from '@/components/ui/shadcn-table/features/stViewSettingsFeature';
+import { ST_AggregationFns } from '@/components/ui/shadcn-table/shared/fns/aggregationFns';
+import { ST_FilterFns } from '@/components/ui/shadcn-table/shared/fns/filterFns';
+import { ST_SortFns } from '@/components/ui/shadcn-table/shared/fns/sortFns';
+import {
+  getAllLeafColumnDefs,
+  getColumnId,
+  getDefaultColumnFilterFn,
+  prepareColumns,
+} from '@/components/ui/shadcn-table/shared/utils/column.utils';
+import {
+  getDefaultColumnOrderIds,
+  showRowSelectionColumn,
+} from '@/components/ui/shadcn-table/shared/utils/displayColumn.utils';
+import { getST_RowSelectColumnDef } from '@/components/ui/shadcn-table/hooks/display-columns/getST_RowSelectColumnDef';
+import { getST_TableOptions } from '@/components/ui/shadcn-table/hooks/getST_TableOptions';
+
+/** The state slices the column transforms read before the table exists. */
+const ST_TRANSFORM_SLICES = [
+  'columnFilterFns',
+  'creatingRow',
+  'globalFilterFn',
+  'grouping',
+  'isLoading',
+  'pagination',
+  'showSkeletons',
+  'viewSettings',
+] as const;
+
+type ST_TransformSlice = (typeof ST_TRANSFORM_SLICES)[number];
+
+type ST_TransformAtoms = {
+  [K in ST_TransformSlice]: Atom<TableState<ST_Features>[K]>;
+};
+
+let tableCount = 0;
+
+/** One feature set per table: the call's own fn registries go over the built-ins. */
+const createFeatures = <TData extends ST_RowData>({
+  aggregationFns = {},
+  filterFns,
+  sortFns,
+}: ST_DefinedTableOptions<TData>): ST_Features =>
+  tableFeatures({
+    ...stFeatures,
+    filterFns: { ...ST_FilterFns, ...filterFns },
+    sortFns: { ...ST_SortFns, ...sortFns },
+    aggregationFns: {
+      ...ST_AggregationFns,
+      ...Object.fromEntries(
+        Object.entries(aggregationFns).map(([name, aggregationFn]) => [
+          name,
+          typeof aggregationFn === 'function'
+            ? constructAggregationFn({ aggregate: aggregationFn })
+            : aggregationFn,
+        ]),
+      ),
+    },
+  });
+
+const createInitialState = <TData extends ST_RowData>(
+  options: ST_DefinedTableOptions<TData>,
+): Partial<ST_TableState<TData>> => {
+  const initialState: Partial<ST_TableState<TData>> = {
+    ...options.initialState,
+  };
+  initialState.columnFilterFns = Object.assign(
+    {},
+    ...getAllLeafColumnDefs(
+      options.columns as ST_ColumnDef<
+        TData,
+        unknown,
+        ST_NeutralPartPropTypes
+      >[],
+    ).map((col) => ({
+      [getColumnId(col)]:
+        col.filterFn instanceof Function
+          ? (col.filterFn.name ?? 'custom')
+          : (col.filterFn ??
+            initialState.columnFilterFns?.[getColumnId(col)] ??
+            getDefaultColumnFilterFn(col)),
+    })),
+  );
+  initialState.columnOrder =
+    initialState.columnOrder ??
+    getDefaultColumnOrderIds({
+      ...options,
+      state: { ...initialState, ...options.state },
+    } as ST_StatefulTableOptions<TData>);
+  initialState.globalFilterFn = options.globalFilterFn ?? 'fuzzy';
+  initialState.viewSettings = {
+    ...ST_DEFAULT_VIEW_SETTINGS,
+    rowNumbers: !!options.enableRowNumbers,
+    stickyHeader: !!options.enableStickyHeader,
+    ...initialState.viewSettings,
+  };
+  return initialState;
+};
+
+/**
+ * Creates the table. Call it during component init: the options are read
+ * through getters, so `get data() { return data; }` keeps the table in sync
+ * with a `$state`.
+ */
+export function createShadcnTable<TData extends ST_RowData>(
+  tableOptions: ST_TableOptions<TData>,
+): ST_TableInstance<TData> {
+  const id = `st-${++tableCount}`;
+  const defined = $derived(getST_TableOptions(tableOptions, id));
+  const mountOptions = untrack(() => defined);
+
+  const features = createFeatures(mountOptions);
+  const initialState = createInitialState(mountOptions);
+  const seed = getInitialTableState(
+    stFeatures,
+    initialState as Partial<TableState<ST_Features>>,
+  );
+
+  // Atoms are rune-aware: a `$derived` that reads one re-runs when it changes.
+  const callerAtoms = mountOptions.atoms ?? {};
+  const ownedAtoms: Partial<ST_TransformAtoms> = {};
+  for (const slice of ST_TRANSFORM_SLICES) {
+    if (!callerAtoms[slice]) {
+      (ownedAtoms as Record<string, unknown>)[slice] = createAtom(seed[slice]);
+    }
+  }
+  const read = <K extends ST_TransformSlice>(slice: K) =>
+    (
+      (callerAtoms[slice] ?? ownedAtoms[slice]) as
+        | ST_TransformAtoms[K]
+        | undefined
+    )?.get();
+
+  const transformState = $derived({
+    ...initialState,
+    columnFilterFns: read('columnFilterFns'),
+    creatingRow: read('creatingRow'),
+    grouping: read('grouping'),
+    viewSettings: read('viewSettings'),
+    ...defined.state,
+  } as ST_TableState<TData>);
+
+  const columns = $derived.by(() => {
+    const statefulTableOptions: ST_StatefulTableOptions<TData> = {
+      ...defined,
+      state: transformState,
+    };
+    return prepareColumns({
+      columnDefs: [
+        ...(showRowSelectionColumn(statefulTableOptions)
+          ? [getST_RowSelectColumnDef(statefulTableOptions)]
+          : []),
+        ...statefulTableOptions.columns,
+      ],
+      tableOptions: statefulTableOptions,
+    });
+  });
+
+  const data = $derived.by(() => {
+    const isLoading = defined.state?.isLoading ?? read('isLoading');
+    const showSkeletons = defined.state?.showSkeletons ?? read('showSkeletons');
+    const pageSize = (defined.state?.pagination ?? read('pagination'))
+      ?.pageSize;
+    return (isLoading || showSkeletons) && !defined.data.length
+      ? Array.from({ length: Math.min(pageSize ?? 10, 20) }, () =>
+          Object.fromEntries(
+            getAllLeafColumnDefs(columns).map((col) => [
+              getColumnId(col),
+              null,
+            ]),
+          ),
+        )
+      : defined.data;
+  });
+
+  // Every defined option is forwarded through a getter, so the adapter's
+  // `$effect.pre` sees option changes; the computed ones override it.
+  const options: Record<string, unknown> = {
+    features,
+    initialState,
+    get atoms() {
+      return { ...ownedAtoms, ...defined.atoms };
+    },
+    get columns() {
+      return columns;
+    },
+    get data() {
+      return data;
+    },
+    get globalFilterFn() {
+      return defined.state?.globalFilterFn ?? read('globalFilterFn');
+    },
+  };
+  for (const key of Object.keys(mountOptions)) {
+    if (key in options) continue;
+    Object.defineProperty(options, key, {
+      enumerable: true,
+      get: () => (defined as Record<string, unknown>)[key],
+    });
+  }
+
+  const table = createTable(
+    options as unknown as TableOptions<ST_Features, TData>,
+  ) as unknown as ST_TableInstance<TData>;
+
+  // A filter can leave the page index past the last page.
+  $effect(() => {
+    if (!table.options.enablePagination) return;
+    if (table.atoms.isLoading.get() || table.atoms.showSkeletons.get()) return;
+    const { pageIndex, pageSize } = table.atoms.pagination.get();
+    const rowCount = table.getPrePaginatedRowModel().rows.length;
+    const pageCount = rowCount > 0 ? Math.ceil(rowCount / pageSize) : 1;
+    if (pageIndex >= pageCount)
+      untrack(() => table.setPageIndex(pageCount - 1));
+  });
+
+  return table;
+}
