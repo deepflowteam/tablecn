@@ -1,11 +1,4 @@
-import { type ReactNode, type JSX } from 'react';
-import {
-  constructRow,
-  flexRender as _flexRender,
-  type Renderable,
-  type Row,
-  type Table,
-} from '@tanstack/react-table';
+import { constructRow, type Row, type Table } from '@tanstack/react-table';
 import {
   type ST_ColumnHelper,
   type ST_DisplayColumnDef,
@@ -19,11 +12,6 @@ import {
   getAllLeafColumnDefs,
   getColumnId,
 } from '@/components/ui-base/shadcn-table/shared/utils/column.utils';
-
-export const flexRender = _flexRender as (
-  Comp: Renderable<never>,
-  props: object,
-) => JSX.Element | ReactNode;
 
 export function createSRTColumnHelper<
   TData extends ST_RowData,

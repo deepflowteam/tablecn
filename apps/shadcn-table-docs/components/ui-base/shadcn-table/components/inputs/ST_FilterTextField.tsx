@@ -51,8 +51,8 @@ import {
   getColumnFilterInfo,
   getDefaultColumnFilterFn,
   isNumberColumn,
-  useDropdownOptions,
 } from '@/components/ui-base/shadcn-table/shared/utils/column.utils';
+import { useDropdownOptions } from '@/components/ui-base/shadcn-table/hooks/useDropdownOptions';
 import {
   createFilterOptions,
   getValueAndLabel,

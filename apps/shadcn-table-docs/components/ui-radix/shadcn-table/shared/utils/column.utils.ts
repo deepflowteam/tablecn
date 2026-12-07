@@ -1,13 +1,5 @@
-import {
-  type ComponentType,
-  createElement,
-  isValidElement,
-  type ReactNode,
-  useMemo,
-} from 'react';
 import { constructAggregationFn } from '@tanstack/react-table';
 import {
-  type DropdownOption,
   type ST_Column,
   type ST_ColumnDef,
   type ST_ColumnOrderState,
@@ -15,29 +7,10 @@ import {
   type ST_DefinedTableOptions,
   type ST_FilterOption,
   type ST_Header,
-  type ST_IconProps,
   type ST_NeutralPartPropTypes,
   type ST_RowData,
   type ST_CoreTableInstance,
 } from '@/components/ui-radix/shadcn-table/types';
-
-/** `columnDef.icon`: an element renders as is, anything else as a component. */
-export const renderColumnIcon = (
-  icon: ReactNode | ComponentType<ST_IconProps>,
-) => {
-  if (icon == null || icon === false) return null;
-  const className = 'size-3.5 shrink-0 opacity-70';
-  if (
-    typeof icon === 'function' ||
-    (typeof icon === 'object' && !isValidElement(icon) && '$$typeof' in icon)
-  ) {
-    return createElement(icon as ComponentType<ST_IconProps>, {
-      'aria-hidden': true,
-      className,
-    });
-  }
-  return icon as ReactNode;
-};
 
 /** Marks the table while a column size reset transitions the cell widths. */
 export const ST_SIZE_RESETTING_ATTR = 'data-size-resetting';
@@ -291,39 +264,4 @@ export const getColumnFilterInfo = <TData extends ST_RowData>({
     isSelectFilter,
     isTextboxFilter,
   } as const;
-};
-
-export const useDropdownOptions = <TData extends ST_RowData>({
-  header,
-  table,
-}: {
-  header: ST_Header<TData>;
-  table: ST_CoreTableInstance<TData>;
-}): DropdownOption[] | undefined => {
-  const { column } = header;
-  const { columnDef } = column;
-  const {
-    facetedUniqueValues,
-    isAutocompleteFilter,
-    isMultiSelectFilter,
-    isSelectFilter,
-  } = getColumnFilterInfo({ header, table });
-
-  return useMemo<DropdownOption[] | undefined>(
-    () =>
-      columnDef.filterSelectOptions ??
-      ((isSelectFilter || isMultiSelectFilter || isAutocompleteFilter) &&
-      facetedUniqueValues
-        ? Array.from(facetedUniqueValues.keys())
-            .filter((value) => value !== null && value !== undefined)
-            .sort((a, b) => a.localeCompare(b))
-        : undefined),
-    [
-      columnDef.filterSelectOptions,
-      facetedUniqueValues,
-      isAutocompleteFilter,
-      isMultiSelectFilter,
-      isSelectFilter,
-    ],
-  );
 };

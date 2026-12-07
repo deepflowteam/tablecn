@@ -8,7 +8,7 @@ import { getValueAndLabel } from '@/components/ui-radix/shadcn-table/shared/util
 import {
   isFilterModeForVariant,
   stFilterOptions,
-} from '@/components/ui-radix/shadcn-table/components/menus/ST_FilterOptionMenu';
+} from '@/components/ui-radix/shadcn-table/shared/utils/filterOption.utils';
 
 /** The filter modes that take no value; core drops an empty value, so they hold a space. */
 export const ST_EMPTY_FILTER_MODES: readonly string[] = ['empty', 'notEmpty'];

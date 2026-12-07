@@ -11,8 +11,8 @@ import {
 import {
   getAllLeafColumnDefs,
   getColumnId,
-  renderColumnIcon,
 } from '@/components/ui-aria/shadcn-table/shared/utils/column.utils';
+import { renderColumnIcon } from '@/components/ui-aria/shadcn-table/components/render.utils';
 import { defaultDisplayColumnProps } from '@/components/ui-aria/shadcn-table/shared/utils/displayColumn.utils';
 
 /**

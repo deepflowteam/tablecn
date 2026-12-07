@@ -6,7 +6,6 @@ import {
 } from 'react-aria-components';
 import { Button } from '@/components/ui-aria/button';
 import { Tooltip, TooltipTrigger } from '@/components/ui-aria/tooltip';
-import { getCommonTooltipProps } from '@/components/ui-aria/shadcn-table/shared/utils/style.utils';
 import { useST_ComposedRef } from '@/components/ui-aria/shadcn-table/hooks/useST_ComposedRef';
 
 export interface ST_TooltipProps {
@@ -51,6 +50,14 @@ const applyTooltipLabel = (node: HTMLElement | null, title: unknown) => {
   }
   target.setAttribute('aria-label', title);
 };
+
+const getCommonTooltipProps = (
+  side?: ST_TooltipProps['side'],
+): Partial<ST_TooltipProps> => ({
+  delayDuration: 1000,
+  disableHoverableContent: true,
+  side,
+});
 
 export const ST_Tooltip = ({
   title,

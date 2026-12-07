@@ -5,7 +5,6 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from '@/components/ui-base/tooltip';
-import { getCommonTooltipProps } from '@/components/ui-base/shadcn-table/shared/utils/style.utils';
 
 export interface ST_TooltipProps {
   title?: React.ReactNode;
@@ -47,6 +46,16 @@ const applyTooltipLabel = (node: HTMLElement | null, title: unknown) => {
   }
   target.setAttribute('aria-label', title);
 };
+
+const getCommonTooltipProps = (
+  side?: ST_TooltipProps['side'],
+): Partial<ST_TooltipProps> => ({
+  delayDuration: 1000,
+  disableHoverableContent: true,
+  // Base UI applies the delay through the TooltipProvider that ST_Tooltip
+  // wraps around each tooltip.
+  side,
+});
 
 export const ST_Tooltip = ({
   title,

@@ -314,6 +314,11 @@
           "target": "@ui/shadcn-table/components/modals/ST_EditRowModal.tsx"
         },
         {
+          "path": "registry/base/components/ui/shadcn-table/components/render.utils.ts",
+          "type": "registry:ui",
+          "target": "@ui/shadcn-table/components/render.utils.ts"
+        },
+        {
           "path": "registry/base/components/ui/shadcn-table/components/table/ST_ScrollButtons.tsx",
           "type": "registry:ui",
           "target": "@ui/shadcn-table/components/table/ST_ScrollButtons.tsx"
@@ -534,6 +539,11 @@
           "target": "@ui/shadcn-table/hooks/display-columns/getST_RowSpacerColumnDef.tsx"
         },
         {
+          "path": "registry/base/components/ui/shadcn-table/hooks/useDropdownOptions.ts",
+          "type": "registry:ui",
+          "target": "@ui/shadcn-table/hooks/useDropdownOptions.ts"
+        },
+        {
           "path": "registry/base/components/ui/shadcn-table/hooks/useST_ColumnFlip.ts",
           "type": "registry:ui",
           "target": "@ui/shadcn-table/hooks/useST_ColumnFlip.ts"
@@ -672,6 +682,11 @@
           "path": "registry/base/components/ui/shadcn-table/shared/utils/drag.utils.ts",
           "type": "registry:ui",
           "target": "@ui/shadcn-table/shared/utils/drag.utils.ts"
+        },
+        {
+          "path": "registry/base/components/ui/shadcn-table/shared/utils/filterOption.utils.ts",
+          "type": "registry:ui",
+          "target": "@ui/shadcn-table/shared/utils/filterOption.utils.ts"
         },
         {
           "path": "registry/base/components/ui/shadcn-table/shared/utils/filterSummary.utils.ts",
@@ -1735,6 +1750,11 @@
           "target": "@ui/shadcn-table/components/modals/ST_EditRowModal.tsx"
         },
         {
+          "path": "registry/radix/components/ui/shadcn-table/components/render.utils.ts",
+          "type": "registry:ui",
+          "target": "@ui/shadcn-table/components/render.utils.ts"
+        },
+        {
           "path": "registry/radix/components/ui/shadcn-table/components/table/ST_ScrollButtons.tsx",
           "type": "registry:ui",
           "target": "@ui/shadcn-table/components/table/ST_ScrollButtons.tsx"
@@ -1955,6 +1975,11 @@
           "target": "@ui/shadcn-table/hooks/display-columns/getST_RowSpacerColumnDef.tsx"
         },
         {
+          "path": "registry/radix/components/ui/shadcn-table/hooks/useDropdownOptions.ts",
+          "type": "registry:ui",
+          "target": "@ui/shadcn-table/hooks/useDropdownOptions.ts"
+        },
+        {
           "path": "registry/radix/components/ui/shadcn-table/hooks/useST_ColumnFlip.ts",
           "type": "registry:ui",
           "target": "@ui/shadcn-table/hooks/useST_ColumnFlip.ts"
@@ -2093,6 +2118,11 @@
           "path": "registry/radix/components/ui/shadcn-table/shared/utils/drag.utils.ts",
           "type": "registry:ui",
           "target": "@ui/shadcn-table/shared/utils/drag.utils.ts"
+        },
+        {
+          "path": "registry/radix/components/ui/shadcn-table/shared/utils/filterOption.utils.ts",
+          "type": "registry:ui",
+          "target": "@ui/shadcn-table/shared/utils/filterOption.utils.ts"
         },
         {
           "path": "registry/radix/components/ui/shadcn-table/shared/utils/filterSummary.utils.ts",
@@ -3156,6 +3186,11 @@
           "target": "@ui/shadcn-table/components/modals/ST_EditRowModal.tsx"
         },
         {
+          "path": "registry/aria/components/ui/shadcn-table/components/render.utils.ts",
+          "type": "registry:ui",
+          "target": "@ui/shadcn-table/components/render.utils.ts"
+        },
+        {
           "path": "registry/aria/components/ui/shadcn-table/components/table/ST_ScrollButtons.tsx",
           "type": "registry:ui",
           "target": "@ui/shadcn-table/components/table/ST_ScrollButtons.tsx"
@@ -3376,6 +3411,11 @@
           "target": "@ui/shadcn-table/hooks/display-columns/getST_RowSpacerColumnDef.tsx"
         },
         {
+          "path": "registry/aria/components/ui/shadcn-table/hooks/useDropdownOptions.ts",
+          "type": "registry:ui",
+          "target": "@ui/shadcn-table/hooks/useDropdownOptions.ts"
+        },
+        {
           "path": "registry/aria/components/ui/shadcn-table/hooks/useST_ColumnFlip.ts",
           "type": "registry:ui",
           "target": "@ui/shadcn-table/hooks/useST_ColumnFlip.ts"
@@ -3514,6 +3554,11 @@
           "path": "registry/aria/components/ui/shadcn-table/shared/utils/drag.utils.ts",
           "type": "registry:ui",
           "target": "@ui/shadcn-table/shared/utils/drag.utils.ts"
+        },
+        {
+          "path": "registry/aria/components/ui/shadcn-table/shared/utils/filterOption.utils.ts",
+          "type": "registry:ui",
+          "target": "@ui/shadcn-table/shared/utils/filterOption.utils.ts"
         },
         {
           "path": "registry/aria/components/ui/shadcn-table/shared/utils/filterSummary.utils.ts",
@@ -4577,6 +4622,11 @@
           "target": "@ui/shadcn-table/components/modals/ST_EditRowModal.tsx"
         },
         {
+          "path": "registry/base/components/ui/shadcn-table/components/render.utils.ts",
+          "type": "registry:ui",
+          "target": "@ui/shadcn-table/components/render.utils.ts"
+        },
+        {
           "path": "registry/base/components/ui/shadcn-table/components/table/ST_ScrollButtons.tsx",
           "type": "registry:ui",
           "target": "@ui/shadcn-table/components/table/ST_ScrollButtons.tsx"
@@ -4797,6 +4847,11 @@
           "target": "@ui/shadcn-table/hooks/display-columns/getST_RowSpacerColumnDef.tsx"
         },
         {
+          "path": "registry/base/components/ui/shadcn-table/hooks/useDropdownOptions.ts",
+          "type": "registry:ui",
+          "target": "@ui/shadcn-table/hooks/useDropdownOptions.ts"
+        },
+        {
           "path": "registry/base/components/ui/shadcn-table/hooks/useST_ColumnFlip.ts",
           "type": "registry:ui",
           "target": "@ui/shadcn-table/hooks/useST_ColumnFlip.ts"
@@ -4935,6 +4990,11 @@
           "path": "registry/base/components/ui/shadcn-table/shared/utils/drag.utils.ts",
           "type": "registry:ui",
           "target": "@ui/shadcn-table/shared/utils/drag.utils.ts"
+        },
+        {
+          "path": "registry/base/components/ui/shadcn-table/shared/utils/filterOption.utils.ts",
+          "type": "registry:ui",
+          "target": "@ui/shadcn-table/shared/utils/filterOption.utils.ts"
         },
         {
           "path": "registry/base/components/ui/shadcn-table/shared/utils/filterSummary.utils.ts",

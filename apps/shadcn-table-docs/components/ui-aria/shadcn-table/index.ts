@@ -6,6 +6,8 @@ export * from '@/components/ui-aria/shadcn-table/shared/utils/cell.utils';
 export * from '@/components/ui-aria/shadcn-table/shared/utils/column.utils';
 export * from '@/components/ui-aria/shadcn-table/shared/utils/displayColumn.utils';
 export * from '@/components/ui-aria/shadcn-table/shared/utils/row.utils';
+export * from '@/components/ui-aria/shadcn-table/shared/utils/filterOption.utils';
+export * from '@/components/ui-aria/shadcn-table/components/render.utils';
 
 export * from '@/components/ui-aria/shadcn-table/shared/fns/aggregationFns';
 export * from '@/components/ui-aria/shadcn-table/shared/fns/filterFns';
@@ -21,6 +23,7 @@ export * from '@/components/ui-aria/shadcn-table/hooks/useST_RowVirtualizer';
 export * from '@/components/ui-aria/shadcn-table/hooks/useST_Rows';
 export * from '@/components/ui-aria/shadcn-table/hooks/useST_TableInstance';
 export * from '@/components/ui-aria/shadcn-table/hooks/useST_TableOptions';
+export * from '@/components/ui-aria/shadcn-table/hooks/useDropdownOptions';
 
 export * from '@/components/ui-aria/shadcn-table/ShadcnTable';
 export * from '@/components/ui-aria/shadcn-table/components/inputs/ST_Checkbox';

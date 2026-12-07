@@ -4,7 +4,6 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from '@/components/ui/tooltip';
-import { getCommonTooltipProps } from '@/components/ui/shadcn-table/shared/utils/style.utils';
 
 export interface ST_TooltipProps
   extends Pick<
@@ -46,6 +45,14 @@ const applyTooltipLabel = (node: HTMLElement | null, title: unknown) => {
   }
   target.setAttribute('aria-label', title);
 };
+
+const getCommonTooltipProps = (
+  side?: ST_TooltipProps['side'],
+): Partial<ST_TooltipProps> => ({
+  delayDuration: 1000,
+  disableHoverableContent: true,
+  side,
+});
 
 export const ST_Tooltip = ({
   title,

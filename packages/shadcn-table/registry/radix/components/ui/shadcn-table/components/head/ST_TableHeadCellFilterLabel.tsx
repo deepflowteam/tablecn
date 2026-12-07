@@ -16,10 +16,8 @@ import {
   type ST_Header,
   type ST_RowData,
 } from '@/components/ui/shadcn-table/types';
-import {
-  getColumnFilterInfo,
-  useDropdownOptions,
-} from '@/components/ui/shadcn-table/shared/utils/column.utils';
+import { getColumnFilterInfo } from '@/components/ui/shadcn-table/shared/utils/column.utils';
+import { useDropdownOptions } from '@/components/ui/shadcn-table/hooks/useDropdownOptions';
 import {
   getFilterFocusTarget,
   getValueAndLabel,

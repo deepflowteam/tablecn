@@ -11,8 +11,8 @@ import {
 import {
   getAllLeafColumnDefs,
   getColumnId,
-  renderColumnIcon,
 } from '@/components/ui/shadcn-table/shared/utils/column.utils';
+import { renderColumnIcon } from '@/components/ui/shadcn-table/components/render.utils';
 import { defaultDisplayColumnProps } from '@/components/ui/shadcn-table/shared/utils/displayColumn.utils';
 
 /**

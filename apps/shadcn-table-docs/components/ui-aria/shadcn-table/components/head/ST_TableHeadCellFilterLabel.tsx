@@ -13,10 +13,8 @@ import {
   type ST_Header,
   type ST_RowData,
 } from '@/components/ui-aria/shadcn-table/types';
-import {
-  getColumnFilterInfo,
-  useDropdownOptions,
-} from '@/components/ui-aria/shadcn-table/shared/utils/column.utils';
+import { getColumnFilterInfo } from '@/components/ui-aria/shadcn-table/shared/utils/column.utils';
+import { useDropdownOptions } from '@/components/ui-aria/shadcn-table/hooks/useDropdownOptions';
 import {
   getFilterFocusTarget,
   getValueAndLabel,

@@ -12,7 +12,7 @@ import {
   type TableCellProps,
 } from '@/components/ui-aria/shadcn-table/types';
 import { cellKeyboardShortcuts } from '@/components/ui-aria/shadcn-table/shared/utils/cell.utils';
-import { renderColumnIcon } from '@/components/ui-aria/shadcn-table/shared/utils/column.utils';
+import { renderColumnIcon } from '@/components/ui-aria/shadcn-table/components/render.utils';
 import {
   getCellPinning,
   getCommonSRTCellStyles,

@@ -1,6 +1,5 @@
 import { type CSSProperties, useEffect, useRef, useState } from 'react';
 import { cn } from '@/lib/utils';
-import { type ST_TooltipProps } from '@/components/ui/shadcn-table/components/buttons/ST_Tooltip';
 import {
   type ST_Column,
   type ST_GridLinesState,
@@ -244,11 +243,3 @@ export const getCommonSRTCellStyles = <TData extends ST_RowData>({
     },
   };
 };
-
-export const getCommonTooltipProps = (
-  side?: ST_TooltipProps['side'],
-): Partial<ST_TooltipProps> => ({
-  delayDuration: 1000,
-  disableHoverableContent: true,
-  side,
-});
