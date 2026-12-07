@@ -1,14 +1,15 @@
 #!/usr/bin/env node
 /**
- * `pnpm sync-core [--write]`: brings the copied core (features/, shared/,
- * types.ts) up to date with the radix tree after an upstream change.
+ * `pnpm sync-core [--write [--merged]]`: brings the copied core (features/,
+ * shared/, types.ts) up to date with the radix tree after an upstream change.
  *
  * Every copied file is the radix file with the React adapter specifiers
  * swapped for the Svelte ones, or a hand-adapted file. The first kind is
  * rewritten from radix; the second kind is reported with the radix diff since
  * the commit in `.core-sync`, to be merged by hand. `--write` applies the
- * rewrites and moves `.core-sync` to HEAD; without it the script only reports
- * and exits 1 when anything is out of date.
+ * rewrites and moves `.core-sync` to HEAD once nothing is left to merge;
+ * `--merged` says the reported files are merged. Without `--write` the script
+ * only reports and exits 1 when anything is out of date.
  */
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
@@ -22,6 +23,8 @@ const RADIX = path.join(ROOT, RADIX_REL);
 const SVELTE = path.join(PKG, 'src/components/ui/shadcn-table');
 const SYNC_FILE = path.join(PKG, '.core-sync');
 const write = process.argv.includes('--write');
+// The hand-adapted files are merged: record the sync although radix changed them.
+const merged = process.argv.includes('--merged');
 
 const SPECIFIERS = [
   ['@tanstack/react-table', '@tanstack/svelte-table'],
@@ -123,11 +126,11 @@ if (!base)
 const outOfDate =
   rewritten.length + added.length + removed.length + manual.length;
 if (write) {
-  if (!manual.length && !removed.length)
-    fs.writeFileSync(SYNC_FILE, `${head}\n`);
+  const pending = (manual.length || removed.length) && !merged;
+  if (!pending) fs.writeFileSync(SYNC_FILE, `${head}\n`);
   console.log(
-    manual.length || removed.length
-      ? 'sync-core: merge the files above, then run --write again to record the sync'
+    pending
+      ? 'sync-core: merge the files above, then run --write --merged to record the sync'
       : `sync-core: core in sync with radix at ${head.slice(0, 8)}`,
   );
 } else {
