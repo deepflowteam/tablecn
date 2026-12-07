@@ -1,0 +1,140 @@
+#!/usr/bin/env node
+/**
+ * `pnpm sync-core [--write]`: brings the copied core (features/, shared/,
+ * types.ts) up to date with the radix tree after an upstream change.
+ *
+ * Every copied file is the radix file with the React adapter specifiers
+ * swapped for the Svelte ones, or a hand-adapted file. The first kind is
+ * rewritten from radix; the second kind is reported with the radix diff since
+ * the commit in `.core-sync`, to be merged by hand. `--write` applies the
+ * rewrites and moves `.core-sync` to HEAD; without it the script only reports
+ * and exits 1 when anything is out of date.
+ */
+import { execFileSync } from 'node:child_process';
+import fs from 'node:fs';
+import path from 'node:path';
+
+const PKG = path.resolve(import.meta.dirname, '..');
+const ROOT = path.resolve(PKG, '../..');
+const RADIX_REL =
+  'packages/shadcn-table/registry/radix/components/ui/shadcn-table';
+const RADIX = path.join(ROOT, RADIX_REL);
+const SVELTE = path.join(PKG, 'src/components/ui/shadcn-table');
+const SYNC_FILE = path.join(PKG, '.core-sync');
+const write = process.argv.includes('--write');
+
+const SPECIFIERS = [
+  ['@tanstack/react-table', '@tanstack/svelte-table'],
+  ['@tanstack/react-virtual', '@tanstack/svelte-virtual'],
+  ['@tanstack/react-store', '@tanstack/svelte-store'],
+];
+const toSvelte = (source) =>
+  SPECIFIERS.reduce(
+    (text, [from, to]) => text.replaceAll(`'${from}'`, `'${to}'`),
+    source,
+  );
+
+const git = (...args) =>
+  execFileSync('git', args, { cwd: ROOT, encoding: 'utf8' }).trim();
+
+/** Files below `dir`, `/`-joined and relative to it. */
+const walk = (dir, root = dir) =>
+  fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+    const p = path.join(dir, entry.name);
+    return entry.isDirectory()
+      ? walk(p, root)
+      : [path.relative(root, p).split(path.sep).join('/')];
+  });
+
+const coreFiles = [
+  ...walk(path.join(RADIX, 'features')).map((f) => `features/${f}`),
+  ...walk(path.join(RADIX, 'shared')).map((f) => `shared/${f}`),
+  'types.ts',
+].sort();
+
+const base = fs.existsSync(SYNC_FILE)
+  ? fs.readFileSync(SYNC_FILE, 'utf8').trim()
+  : null;
+const head = git('rev-parse', 'HEAD');
+
+const rewritten = [];
+const added = [];
+const manual = [];
+for (const rel of coreFiles) {
+  const target = path.join(SVELTE, rel);
+  const expected = toSvelte(fs.readFileSync(path.join(RADIX, rel), 'utf8'));
+  if (!fs.existsSync(target)) {
+    added.push(rel);
+    if (write) {
+      fs.mkdirSync(path.dirname(target), { recursive: true });
+      fs.writeFileSync(target, expected);
+    }
+    continue;
+  }
+  const current = fs.readFileSync(target, 'utf8');
+  if (current === expected) continue;
+  // An adapter-only copy equals the radix file at the last sync, swapped.
+  const atBase = base
+    ? (() => {
+        try {
+          return toSvelte(git('show', `${base}:${RADIX_REL}/${rel}`) + '\n');
+        } catch {
+          return null;
+        }
+      })()
+    : null;
+  if (atBase !== null && current.trimEnd() === atBase.trimEnd()) {
+    rewritten.push(rel);
+    if (write) fs.writeFileSync(target, expected);
+  } else if (
+    base &&
+    git('diff', '--name-only', base, 'HEAD', '--', `${RADIX_REL}/${rel}`)
+  ) {
+    manual.push(rel);
+  }
+}
+const removed = walk(SVELTE)
+  .filter((f) => /^(features|shared)\//.test(f) || f === 'types.ts')
+  .filter((f) => !coreFiles.includes(f));
+
+const report = (label, files) => {
+  if (!files.length) return;
+  console.log(`${label}:`);
+  for (const f of files) console.log(`  ${f}`);
+};
+report(write ? 'rewritten from radix' : 'adapter-only, out of date', rewritten);
+report(write ? 'added from radix' : 'new in radix', added);
+report('removed from radix, delete by hand', removed);
+if (manual.length) {
+  console.log(
+    'hand-adapted, radix changed since the last sync; merge by hand:',
+  );
+  for (const f of manual) {
+    console.log(
+      `  ${f}: git diff ${base.slice(0, 8)} HEAD -- ${RADIX_REL}/${f}`,
+    );
+  }
+}
+if (!base)
+  console.log(
+    `no .core-sync yet: run with --write to record ${head.slice(0, 8)}`,
+  );
+
+const outOfDate =
+  rewritten.length + added.length + removed.length + manual.length;
+if (write) {
+  if (!manual.length && !removed.length)
+    fs.writeFileSync(SYNC_FILE, `${head}\n`);
+  console.log(
+    manual.length || removed.length
+      ? 'sync-core: merge the files above, then run --write again to record the sync'
+      : `sync-core: core in sync with radix at ${head.slice(0, 8)}`,
+  );
+} else {
+  console.log(
+    outOfDate
+      ? `sync-core: ${outOfDate} files out of date`
+      : 'sync-core: core in sync with radix',
+  );
+  process.exit(outOfDate || !base ? 1 : 0);
+}
