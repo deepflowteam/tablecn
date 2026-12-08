@@ -389,6 +389,9 @@ importers:
 
   packages/shadcn-table-svelte:
     dependencies:
+      '@internationalized/date':
+        specifier: ^3.12.0
+        version: 3.12.4
       '@lucide/svelte':
         specifier: ^1.89.0
         version: 1.89.0(svelte@5.60.2(@typescript-eslint/types@8.71.2))
@@ -426,9 +429,6 @@ importers:
         specifier: ^4.3.3
         version: 4.3.3
     devDependencies:
-      '@internationalized/date':
-        specifier: ^3.12.0
-        version: 3.12.4
       '@sveltejs/vite-plugin-svelte':
         specifier: ^6.2.4
         version: 6.2.4(rolldown-vite@7.1.12(@emnapi/core@1.11.0)(@emnapi/runtime@1.11.3)(@types/node@26.6.5)(jiti@2.7.0)(terser@5.37.0)(yaml@2.9.1))(svelte@5.60.2(@typescript-eslint/types@8.71.2))
