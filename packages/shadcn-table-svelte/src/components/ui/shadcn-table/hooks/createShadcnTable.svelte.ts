@@ -142,11 +142,15 @@ export function createShadcnTable<TData extends ST_RowData>(
   );
 
   // A Store atom is not rune-aware by itself (only the table's readonly atoms
-  // are), so a version rune follows the transform atoms: a `$derived` that
-  // reads one through `read` re-runs when it changes.
+  // are), so a version rune per slice follows the transform atoms: a
+  // `$derived` that reads one through `read` re-runs when it changes. One per
+  // slice, so a page change does not rebuild the column defs: new options
+  // give the core row model a new `data` proxy, which resets the page.
   const callerAtoms = mountOptions.atoms ?? {};
   const ownedAtoms: Partial<ST_TransformAtoms> = {};
-  let transformVersion = $state(0);
+  const transformVersions = $state(
+    Object.fromEntries(ST_TRANSFORM_SLICES.map((slice) => [slice, 0])),
+  );
   for (const slice of ST_TRANSFORM_SLICES) {
     if (!callerAtoms[slice]) {
       (ownedAtoms as Record<string, unknown>)[slice] = createAtom(seed[slice]);
@@ -155,12 +159,12 @@ export function createShadcnTable<TData extends ST_RowData>(
       | Atom<unknown>
       | undefined;
     const subscription = atom?.subscribe(() => {
-      transformVersion += 1;
+      transformVersions[slice] += 1;
     });
     onDestroy(() => subscription?.unsubscribe());
   }
   const read = <K extends ST_TransformSlice>(slice: K) => {
-    void transformVersion;
+    void transformVersions[slice];
     return (
       (callerAtoms[slice] ?? ownedAtoms[slice]) as
         | ST_TransformAtoms[K]
