@@ -6,8 +6,9 @@
  * Every copied file is the radix file with the React adapter specifiers
  * swapped for the Svelte ones, or a hand-adapted file. The first kind is
  * rewritten from radix; the second kind is reported with the radix diff since
- * the commit in `.core-sync`, to be merged by hand. `--write` applies the
- * rewrites and moves `.core-sync` to HEAD once nothing is left to merge;
+ * the commit in `.core-sync`, to be merged by hand. `svelte-diff.json` lists
+ * exactly the hand-adapted files. `--write` applies the rewrites, rewrites
+ * that list and moves `.core-sync` to HEAD once nothing is left to merge;
  * `--merged` says the reported files are merged. Without `--write` the script
  * only reports and exits 1 when anything is out of date.
  */
@@ -22,6 +23,7 @@ const RADIX_REL =
 const RADIX = path.join(ROOT, RADIX_REL);
 const SVELTE = path.join(PKG, 'src/components/ui/shadcn-table');
 const SYNC_FILE = path.join(PKG, '.core-sync');
+const DIFF_FILE = path.join(PKG, 'svelte-diff.json');
 const write = process.argv.includes('--write');
 // The hand-adapted files are merged: record the sync although radix changed them.
 const merged = process.argv.includes('--merged');
@@ -63,6 +65,7 @@ const head = git('rev-parse', 'HEAD');
 const rewritten = [];
 const added = [];
 const manual = [];
+const handAdapted = [];
 for (const rel of coreFiles) {
   const target = path.join(SVELTE, rel);
   const expected = toSvelte(fs.readFileSync(path.join(RADIX, rel), 'utf8'));
@@ -89,16 +92,28 @@ for (const rel of coreFiles) {
   if (atBase !== null && current.trimEnd() === atBase.trimEnd()) {
     rewritten.push(rel);
     if (write) fs.writeFileSync(target, expected);
-  } else if (
-    base &&
-    git('diff', '--name-only', base, 'HEAD', '--', `${RADIX_REL}/${rel}`)
-  ) {
-    manual.push(rel);
+  } else {
+    handAdapted.push(rel);
+    if (
+      base &&
+      git('diff', '--name-only', base, 'HEAD', '--', `${RADIX_REL}/${rel}`)
+    ) {
+      manual.push(rel);
+    }
   }
 }
 const removed = walk(SVELTE)
   .filter((f) => /^(features|shared)\//.test(f) || f === 'types.ts')
   .filter((f) => !coreFiles.includes(f));
+
+const listed = fs.existsSync(DIFF_FILE)
+  ? JSON.parse(fs.readFileSync(DIFF_FILE, 'utf8'))
+  : [];
+const unlisted = handAdapted.filter((f) => !listed.includes(f));
+const stale = listed.filter((f) => !handAdapted.includes(f));
+if (write && unlisted.length + stale.length) {
+  fs.writeFileSync(DIFF_FILE, `${JSON.stringify(handAdapted, null, 2)}\n`);
+}
 
 const report = (label, files) => {
   if (!files.length) return;
@@ -108,6 +123,18 @@ const report = (label, files) => {
 report(write ? 'rewritten from radix' : 'adapter-only, out of date', rewritten);
 report(write ? 'added from radix' : 'new in radix', added);
 report('removed from radix, delete by hand', removed);
+report(
+  write
+    ? 'added to svelte-diff.json'
+    : 'hand-adapted, missing in svelte-diff.json',
+  unlisted,
+);
+report(
+  write
+    ? 'removed from svelte-diff.json'
+    : 'in svelte-diff.json, not hand-adapted',
+  stale,
+);
 if (manual.length) {
   console.log(
     'hand-adapted, radix changed since the last sync; merge by hand:',
@@ -124,7 +151,12 @@ if (!base)
   );
 
 const outOfDate =
-  rewritten.length + added.length + removed.length + manual.length;
+  rewritten.length +
+  added.length +
+  removed.length +
+  manual.length +
+  unlisted.length +
+  stale.length;
 if (write) {
   const pending = (manual.length || removed.length) && !merged;
   if (!pending) fs.writeFileSync(SYNC_FILE, `${head}\n`);
