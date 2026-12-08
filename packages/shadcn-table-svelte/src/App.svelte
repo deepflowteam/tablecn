@@ -62,6 +62,20 @@
     enableRowVirtualization: true,
   });
 
+  // The view (density, column order, pinning, visibility, settings, page
+  // size) is stored under the table id and comes back on reload.
+  const layout = createShadcnTable({
+    columns,
+    data: makePeople(40),
+    enableCellOverflowTooltip: true,
+    enableStickyHeader: true,
+    id: 'demo-layout',
+    layoutMode: 'grid',
+    paginationDisplayMode: 'compact',
+    persistViewSettings: true,
+    stTableContainerProps: { style: 'max-height: 20rem' },
+  });
+
   const filterModes = ['subheader', 'popover', 'chips'] as const;
   let filterMode = $state<(typeof filterModes)[number]>('subheader');
 
@@ -155,5 +169,11 @@
     {#key draggingVariant}
       <DraggingDemo variant={draggingVariant} />
     {/key}
+  </section>
+  <section class="flex flex-col gap-2">
+    <h2 class="text-lg font-semibold">
+      Layout: grid, sticky header, compact pagination, stored view
+    </h2>
+    <ShadcnTable table={layout} />
   </section>
 </main>
