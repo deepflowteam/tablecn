@@ -1,5 +1,5 @@
 <script lang="ts" generics="TData extends ST_RowData">
-  import { type HTMLAttributes } from 'svelte/elements';
+  import type { HTMLAttributes } from 'svelte/elements';
   import { cn } from '@/lib/utils';
   import {
     type ST_Column,
