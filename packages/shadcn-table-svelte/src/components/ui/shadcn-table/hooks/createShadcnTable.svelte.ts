@@ -1,4 +1,4 @@
-import { untrack } from 'svelte';
+import { onDestroy, untrack } from 'svelte';
 import { type Atom, createAtom } from '@tanstack/svelte-store';
 import {
   constructAggregationFn,
@@ -141,20 +141,32 @@ export function createShadcnTable<TData extends ST_RowData>(
     initialState as Partial<TableState<ST_Features>>,
   );
 
-  // Atoms are rune-aware: a `$derived` that reads one re-runs when it changes.
+  // A Store atom is not rune-aware by itself (only the table's readonly atoms
+  // are), so a version rune follows the transform atoms: a `$derived` that
+  // reads one through `read` re-runs when it changes.
   const callerAtoms = mountOptions.atoms ?? {};
   const ownedAtoms: Partial<ST_TransformAtoms> = {};
+  let transformVersion = $state(0);
   for (const slice of ST_TRANSFORM_SLICES) {
     if (!callerAtoms[slice]) {
       (ownedAtoms as Record<string, unknown>)[slice] = createAtom(seed[slice]);
     }
+    const atom = (callerAtoms[slice] ?? ownedAtoms[slice]) as
+      | Atom<unknown>
+      | undefined;
+    const subscription = atom?.subscribe(() => {
+      transformVersion += 1;
+    });
+    onDestroy(() => subscription?.unsubscribe());
   }
-  const read = <K extends ST_TransformSlice>(slice: K) =>
-    (
+  const read = <K extends ST_TransformSlice>(slice: K) => {
+    void transformVersion;
+    return (
       (callerAtoms[slice] ?? ownedAtoms[slice]) as
         | ST_TransformAtoms[K]
         | undefined
     )?.get();
+  };
 
   const transformState = $derived({
     ...initialState,
