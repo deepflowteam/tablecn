@@ -1,5 +1,6 @@
 <script lang="ts" generics="TData extends ST_RowData">
   import { cn } from '@/lib/utils';
+  import ST_CellActionMenu from '@/components/ui/shadcn-table/components/menus/ST_CellActionMenu.svelte';
   import ST_ScrollButtons from '@/components/ui/shadcn-table/components/table/ST_ScrollButtons.svelte';
   import ST_Table from '@/components/ui/shadcn-table/components/table/ST_Table.svelte';
   import ST_TableLoadingOverlay from '@/components/ui/shadcn-table/components/table/ST_TableLoadingOverlay.svelte';
@@ -92,6 +93,9 @@
       <ST_TableLoadingOverlay {table} />
     {/if}
     <ST_Table scrollElement={containerElement} {table} />
+    {#if options.enableCellActions}
+      <ST_CellActionMenu {table} />
+    {/if}
   </div>
   {#if options.enableScrollButtons === true}
     <ST_ScrollButtons {table} />

@@ -34,9 +34,19 @@ import {
 } from '@/components/ui/shadcn-table/shared/utils/column.utils';
 import {
   getDefaultColumnOrderIds,
+  showRowActionsColumn,
+  showRowExpandColumn,
+  showRowNumbersColumn,
+  showRowPinningColumn,
   showRowSelectionColumn,
+  showRowSpacerColumn,
 } from '@/components/ui/shadcn-table/shared/utils/displayColumn.utils';
+import { getST_RowActionsColumnDef } from '@/components/ui/shadcn-table/hooks/display-columns/getST_RowActionsColumnDef';
+import { getST_RowExpandColumnDef } from '@/components/ui/shadcn-table/hooks/display-columns/getST_RowExpandColumnDef';
+import { getST_RowNumbersColumnDef } from '@/components/ui/shadcn-table/hooks/display-columns/getST_RowNumbersColumnDef';
+import { getST_RowPinningColumnDef } from '@/components/ui/shadcn-table/hooks/display-columns/getST_RowPinningColumnDef';
 import { getST_RowSelectColumnDef } from '@/components/ui/shadcn-table/hooks/display-columns/getST_RowSelectColumnDef';
+import { getST_RowSpacerColumnDef } from '@/components/ui/shadcn-table/hooks/display-columns/getST_RowSpacerColumnDef';
 import { getST_TableOptions } from '@/components/ui/shadcn-table/hooks/getST_TableOptions';
 import { useST_ViewPersistence } from '@/components/ui/shadcn-table/hooks/useST_ViewPersistence.svelte';
 
@@ -119,6 +129,25 @@ const createInitialState = <TData extends ST_RowData>(
     stickyHeader: !!options.enableStickyHeader,
     ...initialState.viewSettings,
   };
+  // The row actions column sits last and pinned to the end by default, unless
+  // the caller gives a pinning of its own.
+  if (
+    options.enableRowActions &&
+    options.positionActionsColumn === 'last' &&
+    options.enableColumnPinning &&
+    !initialState.columnPinning &&
+    !options.state?.columnPinning
+  ) {
+    initialState.columnPinning = { end: ['st-row-actions'], start: [] };
+  }
+  // A partial `columnPinning` is spread over the defaults without filling the
+  // other side, so `{ start: [...] }` alone would read `end` as undefined.
+  if (initialState.columnPinning) {
+    initialState.columnPinning = {
+      end: initialState.columnPinning.end ?? [],
+      start: initialState.columnPinning.start ?? [],
+    };
+  }
   return initialState;
 };
 
@@ -188,10 +217,25 @@ export function createShadcnTable<TData extends ST_RowData>(
     };
     return prepareColumns({
       columnDefs: [
+        ...(showRowPinningColumn(statefulTableOptions)
+          ? [getST_RowPinningColumnDef(statefulTableOptions)]
+          : []),
+        ...(showRowActionsColumn(statefulTableOptions)
+          ? [getST_RowActionsColumnDef(statefulTableOptions)]
+          : []),
+        ...(showRowExpandColumn(statefulTableOptions)
+          ? [getST_RowExpandColumnDef(statefulTableOptions)]
+          : []),
         ...(showRowSelectionColumn(statefulTableOptions)
           ? [getST_RowSelectColumnDef(statefulTableOptions)]
           : []),
+        ...(showRowNumbersColumn(statefulTableOptions)
+          ? [getST_RowNumbersColumnDef(statefulTableOptions)]
+          : []),
         ...statefulTableOptions.columns,
+        ...(showRowSpacerColumn(statefulTableOptions)
+          ? [getST_RowSpacerColumnDef(statefulTableOptions)]
+          : []),
       ],
       tableOptions: statefulTableOptions,
     });
@@ -253,6 +297,80 @@ export function createShadcnTable<TData extends ST_RowData>(
     const pageCount = rowCount > 0 ? Math.ceil(rowCount / pageSize) : 1;
     if (pageIndex >= pageCount)
       untrack(() => table.setPageIndex(pageCount - 1));
+  });
+
+  // A display column that comes or goes (grouping, the row numbers setting)
+  // changes the column count; the order then starts over from the default.
+  $effect(() => {
+    const totalColumnCount = columns.length;
+    untrack(() => {
+      if (totalColumnCount === table.atoms.columnOrder.get().length) return;
+      table.setColumnOrder(
+        getDefaultColumnOrderIds({
+          ...defined,
+          state: {
+            columnOrder: table.atoms.columnOrder.get(),
+            creatingRow: table.atoms.creatingRow.get(),
+            grouping: table.atoms.grouping.get(),
+            viewSettings: table.atoms.viewSettings.get(),
+          },
+        } as ST_StatefulTableOptions<TData>),
+      );
+    });
+  });
+
+  // Under `rowPinningDisplayMode: 'select-*'` every row whose selection
+  // changed is pinned or unpinned, whatever changed it (a click, a Shift
+  // range, select all, controlled state or the table APIs).
+  let previousSelection = untrack(() => table.atoms.rowSelection.get());
+  $effect(() => {
+    const rowSelection = table.atoms.rowSelection.get();
+    untrack(() => {
+      const changedRowIds = new Set(
+        [
+          ...Object.keys(previousSelection),
+          ...Object.keys(rowSelection),
+        ].filter(
+          (rowId) => !!previousSelection[rowId] !== !!rowSelection[rowId],
+        ),
+      );
+      previousSelection = rowSelection;
+      const { enableRowPinning, rowPinningDisplayMode } = table.options;
+      if (
+        !changedRowIds.size ||
+        !enableRowPinning ||
+        !rowPinningDisplayMode?.includes('select')
+      ) {
+        return;
+      }
+      const isUnchanged = (rowId: string) => !changedRowIds.has(rowId);
+      const selectedRowIds = [...changedRowIds].filter(
+        (rowId) => rowSelection[rowId],
+      );
+      // Rows pinned together (a Shift range, select all) keep the row model
+      // order, whatever order the selection lists them in.
+      if (selectedRowIds.length > 1) {
+        const positions = new Map(
+          table
+            .getPrePaginatedRowModel()
+            .flatRows.map((row, index) => [row.id, index]),
+        );
+        const position = (rowId: string) =>
+          positions.get(rowId) ?? positions.size;
+        selectedRowIds.sort((a, b) => position(a) - position(b));
+      }
+      table.setRowPinning(({ bottom = [], top = [] }) =>
+        rowPinningDisplayMode.includes('bottom')
+          ? {
+              bottom: [...bottom.filter(isUnchanged), ...selectedRowIds],
+              top: top.filter(isUnchanged),
+            }
+          : {
+              bottom: bottom.filter(isUnchanged),
+              top: [...top.filter(isUnchanged), ...selectedRowIds],
+            },
+      );
+    });
   });
 
   // Full screen pins the body to the viewport height, and leaving it restores
