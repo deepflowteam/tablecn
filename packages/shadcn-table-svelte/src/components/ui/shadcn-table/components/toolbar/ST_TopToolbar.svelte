@@ -102,7 +102,7 @@
     {/if}
   </div>
   {#if options.enablePagination && ['both', 'top'].includes(options.positionPagination ?? '')}
-    <ST_TablePagination {table} />
+    <ST_TablePagination position="top" {table} />
   {/if}
   <ST_LinearProgressBar isTopToolbar {table} />
 </div>

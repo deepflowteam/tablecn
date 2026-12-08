@@ -1,5 +1,6 @@
 <script lang="ts" generics="TData extends ST_RowData">
   import { cn } from '@/lib/utils';
+  import * as RadioGroup from '@/components/ui/radio-group';
   import { attachRef } from '@/components/ui/shadcn-table/hooks/attachRef';
   import ST_Render from '@/components/ui/shadcn-table/components/ST_Render.svelte';
   import ST_TableBody from '@/components/ui/shadcn-table/components/body/ST_TableBody.svelte';
@@ -47,8 +48,14 @@
       options.layoutMode === 'grid' ? `${table.getTotalSize()}px` : undefined;
     return sizes;
   });
+
+  const selectedRowId = $derived.by(() => {
+    const rowSelection = table.atoms.rowSelection.get();
+    return Object.keys(rowSelection).find((id) => rowSelection[id]) ?? '';
+  });
 </script>
 
+{#snippet tableElement()}
 <table
   {...tableProps}
   {@attach attachRef(table.refs.tableRef)}
@@ -72,3 +79,21 @@
     <ST_TableFooter {table} />
   {/if}
 </table>
+{/snippet}
+
+<!-- Single-row selection: one radio group for every row radio, so arrow keys
+     move between rows and the radios count as "n of m". `block` resets the
+     part's grid. -->
+{#if options.enableRowSelection && options.enableMultiRowSelection === false}
+  <RadioGroup.Root
+    aria-label={options.localization.toggleSelectRow}
+    bind:value={
+      () => selectedRowId, (id) => table.getRow(id).toggleSelected(true)
+    }
+    class="block"
+  >
+    {@render tableElement()}
+  </RadioGroup.Root>
+{:else}
+  {@render tableElement()}
+{/if}

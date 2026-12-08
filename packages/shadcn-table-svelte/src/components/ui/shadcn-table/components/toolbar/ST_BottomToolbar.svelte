@@ -58,7 +58,7 @@
       )}
     >
       {#if options.enablePagination && ['both', 'bottom'].includes(options.positionPagination ?? '')}
-        <ST_TablePagination {table} />
+        <ST_TablePagination position="bottom" {table} />
       {/if}
     </div>
   </div>
