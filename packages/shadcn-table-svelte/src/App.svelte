@@ -6,6 +6,10 @@
     type ST_ColumnDef,
   } from '@/components/ui/shadcn-table';
   import { makePeople, type Person } from './data';
+  import DraggingDemo, {
+    draggingVariants,
+    type DraggingVariant,
+  } from './DraggingDemo.svelte';
   import EditingDemo, {
     editingModes,
     type EditingMode,
@@ -64,6 +68,8 @@
   let rowsVariant = $state<RowsVariant>('detail');
 
   let editingMode = $state<EditingMode>('modal');
+
+  let draggingVariant = $state<DraggingVariant>('columns');
 
   const selectedCount = $derived(
     Object.keys(paged.atoms.rowSelection.get()).length,
@@ -132,6 +138,22 @@
     </label>
     {#key editingMode}
       <EditingDemo mode={editingMode} />
+    {/key}
+  </section>
+  <section class="flex flex-col gap-2">
+    <h2 class="text-lg font-semibold">
+      Dragging: column order, grouping by drop, row order
+    </h2>
+    <label class="flex items-center gap-1.5 text-sm text-muted-foreground">
+      Drag feature
+      <select bind:value={draggingVariant} class="rounded border px-1 py-0.5">
+        {#each draggingVariants as variant (variant)}
+          <option value={variant}>{variant}</option>
+        {/each}
+      </select>
+    </label>
+    {#key draggingVariant}
+      <DraggingDemo variant={draggingVariant} />
     {/key}
   </section>
 </main>
