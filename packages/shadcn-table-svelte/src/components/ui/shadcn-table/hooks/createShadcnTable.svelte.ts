@@ -70,6 +70,14 @@ type ST_TransformAtoms = {
 
 let tableCount = 0;
 
+/**
+ * The adapter keeps the options in a `$state`, which hands the table a new
+ * deep proxy of a plain `data` array on every option change. `$state` leaves
+ * an array subclass alone, so the rows keep the caller's objects:
+ * `row.original === data[i]`, before and after a reorder.
+ */
+class ST_RawData<TData> extends Array<TData> {}
+
 /** One feature set per table: the call's own fn registries go over the built-ins. */
 const createFeatures = <TData extends ST_RowData>({
   aggregationFns = {},
@@ -173,8 +181,7 @@ export function createShadcnTable<TData extends ST_RowData>(
   // A Store atom is not rune-aware by itself (only the table's readonly atoms
   // are), so a version rune per slice follows the transform atoms: a
   // `$derived` that reads one through `read` re-runs when it changes. One per
-  // slice, so a page change does not rebuild the column defs: new options
-  // give the core row model a new `data` proxy, which resets the page.
+  // slice, so a page change does not rebuild the column defs.
   const callerAtoms = mountOptions.atoms ?? {};
   const ownedAtoms: Partial<ST_TransformAtoms> = {};
   const transformVersions = $state(
@@ -241,12 +248,17 @@ export function createShadcnTable<TData extends ST_RowData>(
     });
   });
 
+  // Two steps, so an option change that keeps `data` keeps the copy and with
+  // it the row model.
+  const sourceData = $derived(defined.data);
+  const rawData = $derived<TData[]>(ST_RawData.from(sourceData));
+
   const data = $derived.by(() => {
     const isLoading = defined.state?.isLoading ?? read('isLoading');
     const showSkeletons = defined.state?.showSkeletons ?? read('showSkeletons');
     const pageSize = (defined.state?.pagination ?? read('pagination'))
       ?.pageSize;
-    return (isLoading || showSkeletons) && !defined.data.length
+    return (isLoading || showSkeletons) && !sourceData.length
       ? Array.from({ length: Math.min(pageSize ?? 10, 20) }, () =>
           Object.fromEntries(
             getAllLeafColumnDefs(columns).map((col) => [
@@ -255,7 +267,7 @@ export function createShadcnTable<TData extends ST_RowData>(
             ]),
           ),
         )
-      : defined.data;
+      : rawData;
   });
 
   // Every defined option is forwarded through a getter, so the adapter's
