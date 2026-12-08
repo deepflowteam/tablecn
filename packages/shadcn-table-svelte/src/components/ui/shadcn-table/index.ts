@@ -32,6 +32,21 @@ export { default as ST_SortPopover } from '@/components/ui/shadcn-table/componen
 export { default as ST_ColumnPicker } from '@/components/ui/shadcn-table/components/toolbar/ST_ColumnPicker.svelte';
 export { default as ST_ViewSettingsButton } from '@/components/ui/shadcn-table/components/toolbar/ST_ViewSettingsButton.svelte';
 export { default as ST_ViewSettingsItems } from '@/components/ui/shadcn-table/components/toolbar/ST_ViewSettingsItems.svelte';
+export { default as ST_FilterChips } from '@/components/ui/shadcn-table/components/toolbar/ST_FilterChips.svelte';
+export {
+  clearFilterChips,
+  getFilterChipIds,
+} from '@/components/ui/shadcn-table/components/toolbar/ST_FilterChips.svelte';
+export { default as ST_FilterPickerButton } from '@/components/ui/shadcn-table/components/toolbar/ST_FilterPickerButton.svelte';
+export { default as ST_FilterEditor } from '@/components/ui/shadcn-table/components/toolbar/ST_FilterEditor.svelte';
+export { removeFilterChip } from '@/components/ui/shadcn-table/components/toolbar/ST_FilterEditor.svelte';
+export { default as ST_HeaderFilterEditor } from '@/components/ui/shadcn-table/components/toolbar/ST_HeaderFilterEditor.svelte';
+export { default as ST_FilterTextField } from '@/components/ui/shadcn-table/components/inputs/ST_FilterTextField.svelte';
+export { default as ST_FilterRangeFields } from '@/components/ui/shadcn-table/components/inputs/ST_FilterRangeFields.svelte';
+export { default as ST_FilterRangeSlider } from '@/components/ui/shadcn-table/components/inputs/ST_FilterRangeSlider.svelte';
+export { default as ST_FilterCheckbox } from '@/components/ui/shadcn-table/components/inputs/ST_FilterCheckbox.svelte';
+export { default as ST_TableHeadCellFilterContainer } from '@/components/ui/shadcn-table/components/head/ST_TableHeadCellFilterContainer.svelte';
+export { default as ST_TableHeadCellFilterLabel } from '@/components/ui/shadcn-table/components/head/ST_TableHeadCellFilterLabel.svelte';
 export { default as ST_GlobalFilterTextField } from '@/components/ui/shadcn-table/components/inputs/ST_GlobalFilterTextField.svelte';
 export { default as ST_ShowHideColumnsButton } from '@/components/ui/shadcn-table/components/buttons/ST_ShowHideColumnsButton.svelte';
 export { default as ST_ToggleDensePaddingButton } from '@/components/ui/shadcn-table/components/buttons/ST_ToggleDensePaddingButton.svelte';
@@ -41,5 +56,8 @@ export { default as ST_ToggleGlobalFilterButton } from '@/components/ui/shadcn-t
 export { default as ST_ColumnPinningButtons } from '@/components/ui/shadcn-table/components/buttons/ST_ColumnPinningButtons.svelte';
 export { default as ST_Tooltip } from '@/components/ui/shadcn-table/components/buttons/ST_Tooltip.svelte';
 export { default as ST_TooltipButton } from '@/components/ui/shadcn-table/components/buttons/ST_TooltipButton.svelte';
+export { default as ST_ActionMenuItem } from '@/components/ui/shadcn-table/components/menus/ST_ActionMenuItem.svelte';
+export { default as ST_FilterOptionMenu } from '@/components/ui/shadcn-table/components/menus/ST_FilterOptionMenu.svelte';
+export { useDropdownOptions } from '@/components/ui/shadcn-table/hooks/useDropdownOptions';
 export { default as ST_ColumnActionMenu } from '@/components/ui/shadcn-table/components/menus/ST_ColumnActionMenu.svelte';
 export { default as ST_ShowHideColumnsMenu } from '@/components/ui/shadcn-table/components/menus/ST_ShowHideColumnsMenu.svelte';

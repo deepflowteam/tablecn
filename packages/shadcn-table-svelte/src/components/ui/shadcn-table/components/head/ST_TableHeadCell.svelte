@@ -1,10 +1,11 @@
 <script lang="ts" generics="TData extends ST_RowData">
   import { cn } from '@/lib/utils';
   import ST_Render from '@/components/ui/shadcn-table/components/ST_Render.svelte';
+  import ST_TableHeadCellFilterContainer from '@/components/ui/shadcn-table/components/head/ST_TableHeadCellFilterContainer.svelte';
+  import ST_TableHeadCellFilterLabel from '@/components/ui/shadcn-table/components/head/ST_TableHeadCellFilterLabel.svelte';
   import ST_TableHeadCellColumnActionsButton from '@/components/ui/shadcn-table/components/head/ST_TableHeadCellColumnActionsButton.svelte';
   import ST_TableHeadCellResizeHandle from '@/components/ui/shadcn-table/components/head/ST_TableHeadCellResizeHandle.svelte';
   import ST_TableHeadCellSortLabel from '@/components/ui/shadcn-table/components/head/ST_TableHeadCellSortLabel.svelte';
-  import ST_FilterTextField from '@/components/ui/shadcn-table/components/inputs/ST_FilterTextField.svelte';
   import ST_ColumnIcon from '@/components/ui/shadcn-table/components/toolbar/ST_ColumnIcon.svelte';
   import {
     type ST_Header,
@@ -181,6 +182,9 @@
             <ST_Render value={headerElement} />
           </span>
         {/if}
+        {#if column.getCanFilter()}
+          <ST_TableHeadCellFilterLabel {header} />
+        {/if}
         {#if column.getCanSort()}
           <ST_TableHeadCellSortLabel {header} />
         {/if}
@@ -189,11 +193,9 @@
         {/if}
       </div>
     {/if}
-  {/if}
-  {#if showSubheaderFilter && showColumnFilters && !header.isPlaceholder}
-    <div class="w-full px-2 pb-2">
-      <ST_FilterTextField {header} {table} />
-    </div>
+    {#if showSubheaderFilter}
+      <ST_TableHeadCellFilterContainer {header} />
+    {/if}
   {/if}
   {#if column.getCanResize()}
     <ST_TableHeadCellResizeHandle {header} />

@@ -3,6 +3,7 @@
   import { attachRef } from '@/components/ui/shadcn-table/hooks/attachRef';
   import ST_Render from '@/components/ui/shadcn-table/components/ST_Render.svelte';
   import ST_TableContainer from '@/components/ui/shadcn-table/components/table/ST_TableContainer.svelte';
+  import ST_HeaderFilterEditor from '@/components/ui/shadcn-table/components/toolbar/ST_HeaderFilterEditor.svelte';
   import ST_BottomToolbar from '@/components/ui/shadcn-table/components/toolbar/ST_BottomToolbar.svelte';
   import ST_TopToolbar from '@/components/ui/shadcn-table/components/toolbar/ST_TopToolbar.svelte';
   import {
@@ -106,6 +107,9 @@
       <ST_TopToolbar {table} />
     {/if}
   {/if}
+  <!-- Outside the toolbar slot, so a custom toolbar keeps the column menu's
+       Filter item working in chips mode. -->
+  <ST_HeaderFilterEditor {table} />
   <!-- The bordered frame holds the scroll box and the bottom toolbar, with no
        inner padding. -->
   <div

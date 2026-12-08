@@ -9,6 +9,8 @@
   } from '@/components/ui/shadcn-table/types';
   import { parseFromValuesOrFunc } from '@/components/ui/shadcn-table/shared/utils/utils';
   import ST_Tooltip from '@/components/ui/shadcn-table/components/buttons/ST_Tooltip.svelte';
+  import ST_TooltipButton from '@/components/ui/shadcn-table/components/buttons/ST_TooltipButton.svelte';
+  import ST_FilterOptionMenu from '@/components/ui/shadcn-table/components/menus/ST_FilterOptionMenu.svelte';
 
   let {
     table,
@@ -117,7 +119,23 @@
     class="focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/50"
   >
     <InputGroup.Addon align="inline-start">
-      <options.icons.SearchIcon />
+      {#if options.enableGlobalFilterModes}
+        <ST_FilterOptionMenu onSelect={handleClear}>
+          {#snippet trigger(triggerProps)}
+            <ST_TooltipButton
+              aria-label={localization.changeSearchMode}
+              {...triggerProps}
+              class="size-7 p-0 shadow-none"
+              tooltip={localization.changeSearchMode}
+              variant="ghost"
+            >
+              <options.icons.SearchIcon />
+            </ST_TooltipButton>
+          {/snippet}
+        </ST_FilterOptionMenu>
+      {:else}
+        <options.icons.SearchIcon />
+      {/if}
     </InputGroup.Addon>
     <InputGroup.Input
       aria-label={localization.search}

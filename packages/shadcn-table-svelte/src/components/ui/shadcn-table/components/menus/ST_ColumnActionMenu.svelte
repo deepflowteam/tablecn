@@ -17,6 +17,7 @@
     resetColumnSizeAnimated,
   } from '@/components/ui/shadcn-table/shared/utils/column.utils';
   import { getFilterFocusTarget } from '@/components/ui/shadcn-table/shared/utils/utils';
+  import ST_FilterOptionMenu from '@/components/ui/shadcn-table/components/menus/ST_FilterOptionMenu.svelte';
   import ST_Render from '@/components/ui/shadcn-table/components/ST_Render.svelte';
 
   type MenuItem = {
@@ -26,6 +27,8 @@
     key: string;
     label: string;
     onSelect?: () => void;
+    /** The item opens the filter modes as a submenu. */
+    filterModes?: boolean;
   };
 
   /**
@@ -121,8 +124,7 @@
       table.setColumnFilterFns((prev) => ({
         ...prev,
         [header.id]:
-          (columnDef.columnFilterModeOptions ??
-            options.columnFilterModeOptions)?.[0] ??
+          allowedColumnFilterOptions?.[0] ??
           getDefaultColumnFilterFn(columnDef),
       }));
     }
@@ -150,6 +152,19 @@
     }
     closeMenu();
   };
+
+  const allowedColumnFilterOptions = $derived(
+    columnDef.columnFilterModeOptions ?? options.columnFilterModeOptions,
+  );
+
+  const showFilterModeSubMenu = $derived(
+    options.columnFilterDisplayMode === 'subheader' &&
+      !!options.enableColumnFilterModes &&
+      columnDef.enableColumnFilterModes !== false &&
+      !columnDef.filterSelectOptions &&
+      (allowedColumnFilterOptions === undefined ||
+        !!allowedColumnFilterOptions?.length),
+  );
 
   const isLocked = $derived(
     options.enableColumnOrdering === false ||
@@ -194,6 +209,7 @@
     }
     if (options.enableColumnFilters !== false && column.getCanFilter()) {
       sortAndFilterItems.push({
+        filterModes: showFilterModeSubMenu,
         Icon: icons.FilterListIcon,
         key: 'filter',
         label: localization.filter,
@@ -327,10 +343,20 @@
 </script>
 
 {#snippet menuItem(item: MenuItem)}
-  <DropdownMenu.Item disabled={item.disabled} onSelect={item.onSelect}>
-    <item.Icon class={item.iconClass} />
-    {item.label}
-  </DropdownMenu.Item>
+  {#if item.filterModes}
+    <DropdownMenu.Sub>
+      <DropdownMenu.SubTrigger>
+        <item.Icon class={item.iconClass} />
+        {item.label}
+      </DropdownMenu.SubTrigger>
+      <ST_FilterOptionMenu {header} isSubMenu onSelect={item.onSelect} />
+    </DropdownMenu.Sub>
+  {:else}
+    <DropdownMenu.Item disabled={item.disabled} onSelect={item.onSelect}>
+      <item.Icon class={item.iconClass} />
+      {item.label}
+    </DropdownMenu.Item>
+  {/if}
 {/snippet}
 
 {#snippet separator()}

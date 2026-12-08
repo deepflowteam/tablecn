@@ -10,6 +10,7 @@
   import { parseFromValuesOrFunc } from '@/components/ui/shadcn-table/shared/utils/utils';
   import ST_Render from '@/components/ui/shadcn-table/components/ST_Render.svelte';
   import ST_GlobalFilterTextField from '@/components/ui/shadcn-table/components/inputs/ST_GlobalFilterTextField.svelte';
+  import ST_FilterChips from '@/components/ui/shadcn-table/components/toolbar/ST_FilterChips.svelte';
   import ST_LinearProgressBar from '@/components/ui/shadcn-table/components/toolbar/ST_LinearProgressBar.svelte';
   import ST_SortPopover from '@/components/ui/shadcn-table/components/toolbar/ST_SortPopover.svelte';
   import ST_TablePagination from '@/components/ui/shadcn-table/components/toolbar/ST_TablePagination.svelte';
@@ -79,6 +80,9 @@
       {/if}
       {#if showSortChip && hasChips && hasFilterChips}
         <Separator class="h-4! self-center!" orientation="vertical" />
+      {/if}
+      {#if hasChips}
+        <ST_FilterChips {table} />
       {/if}
       {#if options.renderTopToolbarCustomActions}
         <ST_Render value={options.renderTopToolbarCustomActions({ table })} />

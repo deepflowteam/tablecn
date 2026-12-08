@@ -11,6 +11,7 @@
   import ST_ToggleFiltersButton from '@/components/ui/shadcn-table/components/buttons/ST_ToggleFiltersButton.svelte';
   import ST_ToggleFullScreenButton from '@/components/ui/shadcn-table/components/buttons/ST_ToggleFullScreenButton.svelte';
   import ST_ToggleGlobalFilterButton from '@/components/ui/shadcn-table/components/buttons/ST_ToggleGlobalFilterButton.svelte';
+  import ST_FilterPickerButton from '@/components/ui/shadcn-table/components/toolbar/ST_FilterPickerButton.svelte';
   import ST_SortPopover from '@/components/ui/shadcn-table/components/toolbar/ST_SortPopover.svelte';
   import ST_ViewSettingsButton from '@/components/ui/shadcn-table/components/toolbar/ST_ViewSettingsButton.svelte';
   import ST_ViewSettingsItems, {
@@ -49,6 +50,9 @@
   {:else}
     {#if options.enableFilters && options.enableGlobalFilter && !options.initialState?.showGlobalFilter}
       <ST_ToggleGlobalFilterButton {table} />
+    {/if}
+    {#if hasColumnFilters && options.columnFilterDisplayMode === 'chips'}
+      <ST_FilterPickerButton {table} />
     {/if}
     {#if hasColumnFilters && options.columnFilterDisplayMode === 'subheader'}
       <ST_ToggleFiltersButton {table} />
