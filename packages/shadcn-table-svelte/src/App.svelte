@@ -7,6 +7,7 @@
   } from '@/components/ui/shadcn-table';
   import { makePeople, type Person } from './data';
   import FiltersDemo from './FiltersDemo.svelte';
+  import RowsDemo, { rowsVariants, type RowsVariant } from './RowsDemo.svelte';
 
   const columns: ST_ColumnDef<Person>[] = [
     { accessorKey: 'firstName', footer: 'Total', header: 'First name' },
@@ -56,6 +57,8 @@
   const filterModes = ['subheader', 'popover', 'chips'] as const;
   let filterMode = $state<(typeof filterModes)[number]>('subheader');
 
+  let rowsVariant = $state<RowsVariant>('detail');
+
   const selectedCount = $derived(
     Object.keys(paged.atoms.rowSelection.get()).length,
   );
@@ -95,6 +98,20 @@
     </label>
     {#key filterMode}
       <FiltersDemo mode={filterMode} />
+    {/key}
+  </section>
+  <section class="flex flex-col gap-2">
+    <h2 class="text-lg font-semibold">Rows: expanding, pinning, actions</h2>
+    <label class="flex items-center gap-1.5 text-sm text-muted-foreground">
+      Row feature
+      <select bind:value={rowsVariant} class="rounded border px-1 py-0.5">
+        {#each rowsVariants as variant (variant)}
+          <option value={variant}>{variant}</option>
+        {/each}
+      </select>
+    </label>
+    {#key rowsVariant}
+      <RowsDemo variant={rowsVariant} />
     {/key}
   </section>
 </main>
