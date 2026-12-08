@@ -76,3 +76,6 @@ export { default as ST_ToggleRowActionMenuButton } from '@/components/ui/shadcn-
 export { default as ST_SelectCheckbox } from '@/components/ui/shadcn-table/components/inputs/ST_SelectCheckbox.svelte';
 export { default as ST_CellActionMenu } from '@/components/ui/shadcn-table/components/menus/ST_CellActionMenu.svelte';
 export { default as ST_RowActionMenu } from '@/components/ui/shadcn-table/components/menus/ST_RowActionMenu.svelte';
+export { default as ST_EditActionButtons } from '@/components/ui/shadcn-table/components/buttons/ST_EditActionButtons.svelte';
+export { default as ST_EditCellTextField } from '@/components/ui/shadcn-table/components/inputs/ST_EditCellTextField.svelte';
+export { default as ST_EditRowModal } from '@/components/ui/shadcn-table/components/modals/ST_EditRowModal.svelte';

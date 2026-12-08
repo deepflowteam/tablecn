@@ -1,4 +1,5 @@
 <script lang="ts" generics="TData extends ST_RowData">
+  import { mergeProps } from 'bits-ui';
   import { Button } from '@/components/ui/button';
   import { cn } from '@/lib/utils';
   import {
@@ -8,6 +9,7 @@
     type ST_RowData,
   } from '@/components/ui/shadcn-table/types';
   import { parseFromValuesOrFunc } from '@/components/ui/shadcn-table/shared/utils/utils';
+  import ST_EditActionButtons from '@/components/ui/shadcn-table/components/buttons/ST_EditActionButtons.svelte';
   import ST_Render from '@/components/ui/shadcn-table/components/ST_Render.svelte';
   import ST_Tooltip from '@/components/ui/shadcn-table/components/buttons/ST_Tooltip.svelte';
   import ST_TooltipButton from '@/components/ui/shadcn-table/components/buttons/ST_TooltipButton.svelte';
@@ -30,6 +32,13 @@
 
   let menuOpen = $state(false);
 
+  const showEditActionButtons = $derived(
+    (table.atoms.creatingRow.get()?.id === row.id &&
+      options.createDisplayMode === 'row') ||
+      (table.atoms.editingRow.get()?.id === row.id &&
+        options.editDisplayMode === 'row'),
+  );
+
   const handleStartEditMode = (event: Event) => {
     event.stopPropagation();
     table.setEditingRow(row);
@@ -46,22 +55,28 @@
   );
 </script>
 
-{#if options.renderRowActions}
+{#if options.renderRowActions && !showEditActionButtons}
   <ST_Render
     value={options.renderRowActions({ cell, row, staticRowIndex, table })}
   />
+{:else if showEditActionButtons}
+  <ST_EditActionButtons {row} />
 {:else if !options.renderRowActionMenuItems && parseFromValuesOrFunc(options.enableEditing, row) && ['modal', 'row'].includes(options.editDisplayMode!)}
   <ST_Tooltip side="right" title={localization.edit}>
     {#snippet children(tooltipProps)}
       <Button
-        aria-label={localization.edit}
-        onclick={handleStartEditMode}
-        size="icon"
-        type="button"
-        variant="ghost"
-        {...rest}
-        {...tooltipProps}
-        class={cn('ms-2.5', rest.class)}
+        {...mergeProps(
+          {
+            'aria-label': localization.edit,
+            onclick: handleStartEditMode,
+            size: 'icon',
+            type: 'button',
+            variant: 'ghost',
+          },
+          rest,
+          tooltipProps,
+          { class: cn('ms-2.5', rest.class) },
+        ) as ButtonProps}
       >
         <options.icons.EditIcon />
       </Button>

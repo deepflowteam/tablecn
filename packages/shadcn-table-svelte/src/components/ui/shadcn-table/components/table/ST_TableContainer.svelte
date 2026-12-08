@@ -1,6 +1,7 @@
 <script lang="ts" generics="TData extends ST_RowData">
   import { cn } from '@/lib/utils';
   import ST_CellActionMenu from '@/components/ui/shadcn-table/components/menus/ST_CellActionMenu.svelte';
+  import ST_EditRowModal from '@/components/ui/shadcn-table/components/modals/ST_EditRowModal.svelte';
   import ST_ScrollButtons from '@/components/ui/shadcn-table/components/table/ST_ScrollButtons.svelte';
   import ST_Table from '@/components/ui/shadcn-table/components/table/ST_Table.svelte';
   import ST_TableLoadingOverlay from '@/components/ui/shadcn-table/components/table/ST_TableLoadingOverlay.svelte';
@@ -50,6 +51,15 @@
     );
   });
 
+  const hasEditModal = $derived(
+    options.createDisplayMode === 'modal' || options.editDisplayMode === 'modal',
+  );
+  const editModalOpen = $derived(
+    (options.createDisplayMode === 'modal' &&
+      !!table.atoms.creatingRow.get()) ||
+      (options.editDisplayMode === 'modal' && !!table.atoms.editingRow.get()),
+  );
+
   // A sticky header needs the box to own the y axis. By choice it caps at
   // 70vh; forced by row virtualization it keeps the full height.
   const maxHeight = $derived(
@@ -93,6 +103,9 @@
       <ST_TableLoadingOverlay {table} />
     {/if}
     <ST_Table scrollElement={containerElement} {table} />
+    {#if hasEditModal}
+      <ST_EditRowModal open={editModalOpen} />
+    {/if}
     {#if options.enableCellActions}
       <ST_CellActionMenu {table} />
     {/if}

@@ -5,6 +5,7 @@
   import ST_OverflowText from '@/components/ui/shadcn-table/components/body/ST_OverflowText.svelte';
   import ST_TableBodyCellValue from '@/components/ui/shadcn-table/components/body/ST_TableBodyCellValue.svelte';
   import ST_CopyButton from '@/components/ui/shadcn-table/components/buttons/ST_CopyButton.svelte';
+  import ST_EditCellTextField from '@/components/ui/shadcn-table/components/inputs/ST_EditCellTextField.svelte';
   import {
     type ST_Cell,
     type ST_RefObject,
@@ -13,7 +14,11 @@
     type ST_TableInstance,
     type TableCellProps,
   } from '@/components/ui/shadcn-table/types';
-  import { cellKeyboardShortcuts } from '@/components/ui/shadcn-table/shared/utils/cell.utils';
+  import {
+    cellKeyboardShortcuts,
+    isCellEditable,
+    openEditingCell,
+  } from '@/components/ui/shadcn-table/shared/utils/cell.utils';
   import {
     getCommonSRTCellStyles,
     gridLineClassName,
@@ -121,6 +126,21 @@
   );
   const isActionCell = $derived(table.atoms.actionCell.get()?.id === cell.id);
 
+  const isEditable = $derived(!!isCellEditable({ cell, table }));
+  const isEditing = $derived(
+    isEditable &&
+      !['custom', 'modal'].includes(options.editDisplayMode ?? '') &&
+      (options.editDisplayMode === 'table' ||
+        table.atoms.editingRow.get()?.id === row.id ||
+        table.atoms.editingCell.get()?.id === cell.id) &&
+      !row.getIsGrouped(),
+  );
+  const isCreating = $derived(
+    isEditable &&
+      options.createDisplayMode === 'row' &&
+      table.atoms.creatingRow.get()?.id === row.id,
+  );
+
   // Plain text cells show a tooltip when cut off; display columns never.
   const overflowTooltip = $derived.by((): ST_Renderable => {
     if (
@@ -145,6 +165,13 @@
       table.refs.actionCellRef.current = event.currentTarget;
       table.setActionCell(cell);
     }
+  };
+
+  const handleDoubleClick = (
+    event: MouseEvent & { currentTarget: HTMLTableCellElement },
+  ) => {
+    tableCellProps.props.ondblclick?.(event);
+    openEditingCell({ cell, table });
   };
 
   const handleKeyDown = (
@@ -215,12 +242,18 @@
               ? 'justify-center text-center'
               : 'text-start',
     isGrid && 'items-center',
-    isRightClickable && 'cursor-context-menu',
-    isActionCell &&
-      'outline outline-1 outline-muted-foreground hover:outline hover:outline-1 hover:outline-muted-foreground',
+    isRightClickable
+      ? 'cursor-context-menu'
+      : isEditable && options.editDisplayMode === 'cell' && 'cursor-pointer',
+    isActionCell && 'outline outline-1 outline-muted-foreground',
+    (isActionCell ||
+      (options.editDisplayMode === 'cell' && isEditable) ||
+      (options.editDisplayMode === 'table' && (isCreating || isEditing))) &&
+      'hover:outline hover:outline-1 hover:outline-muted-foreground',
     styles.className,
   )}
   oncontextmenu={handleContextMenu}
+  ondblclick={handleDoubleClick}
   onkeydown={handleKeyDown}
   style={[
     styleToString({
@@ -259,6 +292,8 @@
           table,
         })}
       />
+    {:else if isCreating || isEditing}
+      <ST_EditCellTextField {cell} />
     {:else if overflowTooltip !== null}
       <ST_OverflowText tooltip={overflowTooltip} wrap={viewSettings.wrapText}>
         {@render value()}
