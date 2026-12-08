@@ -15,6 +15,7 @@
   import ST_SortPopover from '@/components/ui/shadcn-table/components/toolbar/ST_SortPopover.svelte';
   import ST_TablePagination from '@/components/ui/shadcn-table/components/toolbar/ST_TablePagination.svelte';
   import ST_ToolbarAlertBanner from '@/components/ui/shadcn-table/components/toolbar/ST_ToolbarAlertBanner.svelte';
+  import ST_ToolbarDropZone from '@/components/ui/shadcn-table/components/toolbar/ST_ToolbarDropZone.svelte';
   import ST_ToolbarInternalButtons from '@/components/ui/shadcn-table/components/toolbar/ST_ToolbarInternalButtons.svelte';
 
   let { table }: { table: ST_TableInstance<TData> } = $props();
@@ -64,6 +65,9 @@
 >
   {#if options.positionToolbarAlertBanner === 'top'}
     <ST_ToolbarAlertBanner {stackAlertBanner} {table} />
+  {/if}
+  {#if ['both', 'top'].includes(options.positionToolbarDropZone ?? '')}
+    <ST_ToolbarDropZone {table} />
   {/if}
   <div
     class={cn(

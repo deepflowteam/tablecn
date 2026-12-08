@@ -20,6 +20,10 @@
     openEditingCell,
   } from '@/components/ui/shadcn-table/shared/utils/cell.utils';
   import {
+    getST_ColumnDropTargetProps,
+    lockedCellClassName,
+  } from '@/components/ui/shadcn-table/shared/utils/drag.utils';
+  import {
     getCommonSRTCellStyles,
     gridLineClassName,
     styleToString,
@@ -156,6 +160,63 @@
       : String(cell.getValue() ?? '');
   });
 
+  // Only a locked column follows a column drag, for its overlay.
+  const isLocked = $derived(
+    options.enableColumnOrdering !== false &&
+      columnDef.enableColumnOrdering === false,
+  );
+  const dragActive = $derived(isLocked && !!table.atoms.draggingColumn.get());
+
+  // Row drags keep their dashed outline; column drags show nothing on the
+  // body. A border spans the row borders.
+  const draggingBorders = $derived.by(() => {
+    if (showResizeGuide) {
+      return { borderInlineEnd: '1px solid var(--color-primary)' };
+    }
+    const rowDragBorder =
+      table.atoms.draggingRow.get()?.id === row.id
+        ? '1px dashed var(--color-muted-foreground)'
+        : table.atoms.hoveredRow.get()?.id === row.id
+          ? '2px dashed var(--color-primary)'
+          : undefined;
+    return rowDragBorder
+      ? {
+          borderBottom: rowDragBorder,
+          borderInlineEnd: column.getIsLastColumn() ? rowDragBorder : undefined,
+          borderInlineStart: column.getIsFirstColumn()
+            ? rowDragBorder
+            : undefined,
+          borderTop: rowDragBorder,
+        }
+      : undefined;
+  });
+
+  const handleDragEnter = (
+    event: DragEvent & { currentTarget: EventTarget & HTMLTableCellElement },
+  ) => {
+    tableCellProps.props.ondragenter?.(event);
+    if (
+      options.enableGrouping &&
+      table.atoms.hoveredColumn.get()?.id === 'drop-zone'
+    ) {
+      table.setHoveredColumn(null);
+    }
+    if (options.enableColumnOrdering) {
+      getST_ColumnDropTargetProps(column).onDragEnter();
+    }
+  };
+
+  const handleDragOver = (
+    event: DragEvent & { currentTarget: EventTarget & HTMLTableCellElement },
+  ) => {
+    tableCellProps.props.ondragover?.(event);
+    if (table.atoms.draggingColumn.get()) {
+      getST_ColumnDropTargetProps(column).onDragOver(event);
+    } else {
+      event.preventDefault();
+    }
+  };
+
   const handleContextMenu = (
     event: MouseEvent & { currentTarget: HTMLTableCellElement },
   ) => {
@@ -203,6 +264,7 @@
 {/snippet}
 
 <td
+  data-flip-column={column.id}
   data-index={staticColumnIndex}
   data-pinned={isColumnPinned || undefined}
   tabindex={options.enableKeyboardShortcuts ? 0 : undefined}
@@ -250,18 +312,16 @@
       (options.editDisplayMode === 'cell' && isEditable) ||
       (options.editDisplayMode === 'table' && (isCreating || isEditing))) &&
       'hover:outline hover:outline-1 hover:outline-muted-foreground',
+    isLocked && lockedCellClassName(dragActive),
     styles.className,
   )}
   oncontextmenu={handleContextMenu}
   ondblclick={handleDoubleClick}
+  ondragenter={handleDragEnter}
+  ondragover={handleDragOver}
   onkeydown={handleKeyDown}
   style={[
-    styleToString({
-      ...styles.style,
-      borderInlineEnd: showResizeGuide
-        ? '1px solid var(--color-primary)'
-        : undefined,
-    }),
+    styleToString({ ...styles.style, ...draggingBorders }),
     tableCellProps.props.style,
   ]
     .filter(Boolean)

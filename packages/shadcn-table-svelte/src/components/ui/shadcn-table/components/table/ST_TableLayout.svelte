@@ -3,6 +3,9 @@
   import { attachRef } from '@/components/ui/shadcn-table/hooks/attachRef';
   import ST_Render from '@/components/ui/shadcn-table/components/ST_Render.svelte';
   import ST_TableContainer from '@/components/ui/shadcn-table/components/table/ST_TableContainer.svelte';
+  import ST_ViewPendingScript, {
+    ST_VIEW_PENDING_ATTR,
+  } from '@/components/ui/shadcn-table/components/table/ST_ViewPendingScript.svelte';
   import ST_HeaderFilterEditor from '@/components/ui/shadcn-table/components/toolbar/ST_HeaderFilterEditor.svelte';
   import ST_BottomToolbar from '@/components/ui/shadcn-table/components/toolbar/ST_BottomToolbar.svelte';
   import ST_TopToolbar from '@/components/ui/shadcn-table/components/toolbar/ST_TopToolbar.svelte';
@@ -12,6 +15,7 @@
     type ST_TableInstance,
   } from '@/components/ui/shadcn-table/types';
   import { parseFromValuesOrFunc } from '@/components/ui/shadcn-table/shared/utils/utils';
+  import { getST_ViewSettingsKey } from '@/components/ui/shadcn-table/hooks/useST_ViewPersistence.svelte';
 
   let {
     table,
@@ -32,6 +36,23 @@
     parseFromValuesOrFunc(options.renderBottomToolbar, { table }),
   );
   const isFullScreen = $derived(table.atoms.isFullScreen.get());
+  const storageKey = $derived(getST_ViewSettingsKey(table));
+
+  // The pending mark is cleared once the stored view is applied; aria-busy
+  // follows it.
+  $effect(() => {
+    const root = table.refs.tableLayoutRef.current;
+    if (!storageKey || !root || typeof MutationObserver === 'undefined') return;
+    const clearBusy = () => {
+      if (!root.hasAttribute(ST_VIEW_PENDING_ATTR)) {
+        root.removeAttribute('aria-busy');
+      }
+    };
+    const observer = new MutationObserver(clearBusy);
+    observer.observe(root, { attributeFilter: [ST_VIEW_PENDING_ATTR] });
+    clearBusy();
+    return () => observer.disconnect();
+  });
 
   const leavesFullScreen = (event: KeyboardEvent) =>
     event.key === 'Escape' &&
@@ -100,6 +121,9 @@
     if (leavesFullScreen(event)) table.setIsFullScreen(false);
   }}
 >
+  {#if storageKey}
+    <ST_ViewPendingScript {storageKey} {table} />
+  {/if}
   {#if options.enableTopToolbar}
     {#if topToolbar != null}
       <ST_Render value={topToolbar} />

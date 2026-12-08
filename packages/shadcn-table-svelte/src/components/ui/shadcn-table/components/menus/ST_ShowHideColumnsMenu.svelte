@@ -76,6 +76,11 @@
     );
   });
 
+  let hoveredColumn = $state.raw<ST_Column<TData> | null>(null);
+  const setHoveredColumn = (column: ST_Column<TData> | null) => {
+    hoveredColumn = column;
+  };
+
   const resetOrder = () =>
     table.setColumnOrder(
       getDefaultColumnOrderIds(
@@ -159,7 +164,12 @@
     </div>
     <DropdownMenu.Separator />
     {#each allColumns as column, index (`${index}-${column.id}`)}
-      <ST_ShowHideColumnsMenuItems {column} {isNestedColumns} />
+      <ST_ShowHideColumnsMenuItems
+        {column}
+        {hoveredColumn}
+        {isNestedColumns}
+        {setHoveredColumn}
+      />
     {/each}
   </DropdownMenu.Content>
 </DropdownMenu.Root>

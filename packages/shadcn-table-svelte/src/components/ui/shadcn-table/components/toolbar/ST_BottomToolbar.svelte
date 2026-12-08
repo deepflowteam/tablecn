@@ -12,6 +12,7 @@
   import ST_LinearProgressBar from '@/components/ui/shadcn-table/components/toolbar/ST_LinearProgressBar.svelte';
   import ST_TablePagination from '@/components/ui/shadcn-table/components/toolbar/ST_TablePagination.svelte';
   import ST_ToolbarAlertBanner from '@/components/ui/shadcn-table/components/toolbar/ST_ToolbarAlertBanner.svelte';
+  import ST_ToolbarDropZone from '@/components/ui/shadcn-table/components/toolbar/ST_ToolbarDropZone.svelte';
 
   let {
     table,
@@ -44,6 +45,9 @@
   <ST_LinearProgressBar isTopToolbar={false} {table} />
   {#if options.positionToolbarAlertBanner === 'bottom'}
     <ST_ToolbarAlertBanner {stackAlertBanner} {table} />
+  {/if}
+  {#if ['both', 'bottom'].includes(options.positionToolbarDropZone ?? '')}
+    <ST_ToolbarDropZone {table} />
   {/if}
   <div class="box-border flex w-full items-center justify-between p-2">
     {#if options.renderBottomToolbarCustomActions}

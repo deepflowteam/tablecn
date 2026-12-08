@@ -9,11 +9,19 @@
   import { parseFromValuesOrFunc } from '@/components/ui/shadcn-table/shared/utils/utils';
   import ST_TableHeadRow from '@/components/ui/shadcn-table/components/head/ST_TableHeadRow.svelte';
   import ST_ToolbarAlertBanner from '@/components/ui/shadcn-table/components/toolbar/ST_ToolbarAlertBanner.svelte';
+  import { useST_ColumnFlip } from '@/components/ui/shadcn-table/hooks/useST_ColumnFlip.svelte';
+  import { useST_DragAutoScroll } from '@/components/ui/shadcn-table/hooks/useST_DragAutoScroll.svelte';
 
   let {
     table,
     ...rest
   }: TableHeadProps & { table: ST_TableInstance<TData> } = $props();
+
+  // The table instance is fixed for the component's life.
+  // svelte-ignore state_referenced_locally
+  useST_ColumnFlip(table);
+  // svelte-ignore state_referenced_locally
+  useST_DragAutoScroll(table);
 
   const isGrid = $derived(!!table.options.layoutMode?.startsWith('grid'));
   const tableHeadProps = $derived({

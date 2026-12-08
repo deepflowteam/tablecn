@@ -12,6 +12,7 @@
   import { getColumnLabel } from '@/components/ui/shadcn-table/shared/utils/filterSummary.utils';
   import ST_TooltipButton from '@/components/ui/shadcn-table/components/buttons/ST_TooltipButton.svelte';
   import ST_ColumnPicker from '@/components/ui/shadcn-table/components/toolbar/ST_ColumnPicker.svelte';
+  import { useST_TouchDrag } from '@/components/ui/shadcn-table/hooks/useST_TouchDrag.svelte';
 
   const pickerClassName =
     'max-h-[min(24rem,var(--bits-popover-content-available-height))] w-65 gap-0 overflow-hidden p-0';
@@ -82,6 +83,20 @@
     dragIndex = null;
     overIndex = null;
   };
+
+  // A finger drags a rule by its handle at once, with a copy of the rule
+  // under it; the rule's own drop handler moves it, as for the mouse.
+  let touchSource: { index: number; rule: HTMLElement | null } = {
+    index: -1,
+    rule: null,
+  };
+  const touchDrag = useST_TouchDrag({
+    getGhostSource: () => touchSource.rule,
+    onEnd: endDrag,
+    onStart: () => {
+      dragIndex = touchSource.index;
+    },
+  });
 </script>
 
 {#if variant === 'button' || sorting.length}
@@ -159,6 +174,13 @@
                     event.dataTransfer.setData('text/plain', String(index));
                   }
                   dragIndex = index;
+                }}
+                onpointerdown={(event) => {
+                  touchSource = {
+                    index,
+                    rule: event.currentTarget.closest('li'),
+                  };
+                  touchDrag.onPointerDown(event);
                 }}
                 role="img"
               >

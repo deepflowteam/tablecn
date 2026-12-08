@@ -104,6 +104,12 @@
 
   const rowRef: ST_RefObject<HTMLTableRowElement | null> = { current: null };
 
+  const handleDragEnter = () => {
+    if (options.enableRowOrdering && table.atoms.draggingRow.get()) {
+      table.setHoveredRow(row);
+    }
+  };
+
   // Measured once on mount; the virtualizer's ResizeObserver follows later
   // size changes.
   const attachRow = (node: HTMLTableRowElement) => {
@@ -116,9 +122,12 @@
 </script>
 
 <tr
+  data-flip-row={row.id}
   data-index={options.renderDetailPanel ? staticRowIndex * 2 : staticRowIndex}
   data-pinned={isRowPinned || undefined}
   data-selected={isRowSelected || undefined}
+  ondragenter={handleDragEnter}
+  ondragover={(event) => event.preventDefault()}
   {...tableRowProps.props}
   {@attach attachRow}
   class={cn(

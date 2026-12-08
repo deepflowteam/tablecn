@@ -44,6 +44,7 @@
   import { Button } from '@/components/ui/button';
   import ST_FilterChip from '@/components/ui/shadcn-table/components/toolbar/ST_FilterChip.svelte';
   import ST_FilterPickerPopover from '@/components/ui/shadcn-table/components/toolbar/ST_FilterPickerPopover.svelte';
+  import { flashST_Highlight } from '@/components/ui/shadcn-table/hooks/useST_ColumnFlip.svelte';
 
   /**
    * The chips mode filter row: one chip per filtered column, "+ Filter" and
@@ -82,6 +83,17 @@
         ],
       })),
     );
+  });
+
+  // Every entry point but a chip click flashes the chip it opened.
+  $effect(() => {
+    const { openAnchor, openColumnId } = filterChips;
+    if (!openColumnId || (openAnchor !== 'toolbar' && openAnchor !== 'header'))
+      return;
+    const chip = table.refs.topToolbarRef.current?.querySelector<HTMLElement>(
+      `[data-filter-chip="${CSS.escape(openColumnId)}"]`,
+    );
+    if (chip) flashST_Highlight(chip);
   });
 </script>
 

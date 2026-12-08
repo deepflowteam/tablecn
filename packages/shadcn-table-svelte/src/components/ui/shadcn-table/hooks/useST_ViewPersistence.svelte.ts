@@ -11,6 +11,8 @@ import {
   writeStoredView,
 } from '@/components/ui/shadcn-table/shared/utils/viewSettingsStorage.utils';
 
+const ST_PENDING_ATTR = 'data-st-view-pending';
+
 /**
  * The ids of the columns the table defines, in definition order, without the
  * library's display columns, so toggling row numbers keeps the storage key.
@@ -132,8 +134,8 @@ export const resetST_View = <TData extends ST_RowData>(
 };
 
 /**
- * With `persistViewSettings`, applies the stored view once in the browser and
- * from then on saves every change of the view settings, density, column
+ * With `persistViewSettings`, applies the stored view once in the browser,
+ * clears the root's pending mark, and from then on saves every change of the view settings, density, column
  * visibility, order, pinning and rows per page. A page index change alone
  * saves nothing. A view equal to `initialState` removes the stored entry
  * instead. Call it during component init.
@@ -147,6 +149,7 @@ export const useST_ViewPersistence = <TData extends ST_RowData>(
     return untrack(() => {
       const stored = readKnownView(table, key);
       if (stored) applyView(table, stored);
+      table.refs.tableLayoutRef.current?.removeAttribute(ST_PENDING_ATTR);
       const save = () => {
         const view = readView(table);
         if (stableStringify(view) === stableStringify(readDefaultView(table))) {

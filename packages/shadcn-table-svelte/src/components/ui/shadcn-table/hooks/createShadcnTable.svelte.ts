@@ -13,6 +13,7 @@ import {
   type ST_DefinedTableOptions,
   type ST_NeutralPartPropTypes,
   type ST_RowData,
+  type ST_SortingState,
   type ST_StatefulTableOptions,
   type ST_TableInstance,
   type ST_TableOptions,
@@ -35,13 +36,16 @@ import {
 import {
   getDefaultColumnOrderIds,
   showRowActionsColumn,
+  showRowDragColumn,
   showRowExpandColumn,
   showRowNumbersColumn,
   showRowPinningColumn,
   showRowSelectionColumn,
   showRowSpacerColumn,
 } from '@/components/ui/shadcn-table/shared/utils/displayColumn.utils';
+import { getCanRankRows } from '@/components/ui/shadcn-table/shared/utils/row.utils';
 import { getST_RowActionsColumnDef } from '@/components/ui/shadcn-table/hooks/display-columns/getST_RowActionsColumnDef';
+import { getST_RowDragColumnDef } from '@/components/ui/shadcn-table/hooks/display-columns/getST_RowDragColumnDef';
 import { getST_RowExpandColumnDef } from '@/components/ui/shadcn-table/hooks/display-columns/getST_RowExpandColumnDef';
 import { getST_RowNumbersColumnDef } from '@/components/ui/shadcn-table/hooks/display-columns/getST_RowNumbersColumnDef';
 import { getST_RowPinningColumnDef } from '@/components/ui/shadcn-table/hooks/display-columns/getST_RowPinningColumnDef';
@@ -227,6 +231,9 @@ export function createShadcnTable<TData extends ST_RowData>(
         ...(showRowPinningColumn(statefulTableOptions)
           ? [getST_RowPinningColumnDef(statefulTableOptions)]
           : []),
+        ...(showRowDragColumn(statefulTableOptions)
+          ? [getST_RowDragColumnDef(statefulTableOptions)]
+          : []),
         ...(showRowActionsColumn(statefulTableOptions)
           ? [getST_RowActionsColumnDef(statefulTableOptions)]
           : []),
@@ -330,6 +337,37 @@ export function createShadcnTable<TData extends ST_RowData>(
       );
     });
   });
+
+  // A ranked global search shows the best match first, so it clears the sort
+  // while it runs and gives the sort back when the search is cleared.
+  $effect(() =>
+    untrack(() => {
+      let appliedSort: ST_SortingState = table.atoms.sorting.get();
+      const sortingSubscription = table.atoms.sorting.subscribe((sorting) => {
+        if (sorting.length) appliedSort = sorting;
+      });
+      const applyRanking = (globalFilter: unknown) => {
+        if (!getCanRankRows(table)) return;
+        if (globalFilter) table.setSorting([]);
+        else table.setSorting(() => appliedSort || []);
+      };
+      let previousGlobalFilter: unknown = table.atoms.globalFilter.get();
+      applyRanking(previousGlobalFilter);
+      // The atom notifies for an unchanged `undefined` value too, which would
+      // restore a sort the user just cleared.
+      const globalFilterSubscription = table.atoms.globalFilter.subscribe(
+        (globalFilter) => {
+          if (Object.is(previousGlobalFilter, globalFilter)) return;
+          previousGlobalFilter = globalFilter;
+          applyRanking(globalFilter);
+        },
+      );
+      return () => {
+        sortingSubscription.unsubscribe();
+        globalFilterSubscription.unsubscribe();
+      };
+    }),
+  );
 
   // Under `rowPinningDisplayMode: 'select-*'` every row whose selection
   // changed is pinned or unpinned, whatever changed it (a click, a Shift

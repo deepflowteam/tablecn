@@ -12,6 +12,7 @@
   } from '@/components/ui/shadcn-table/types';
   import { getST_Rows } from '@/components/ui/shadcn-table/shared/utils/row.utils';
   import { parseFromValuesOrFunc } from '@/components/ui/shadcn-table/shared/utils/utils';
+  import { useST_RowFlip } from '@/components/ui/shadcn-table/hooks/useST_RowFlip.svelte';
   import {
     extraIndexRangeExtractor,
     getPinnedStackOverflows,
@@ -28,6 +29,10 @@
 
   const options = $derived(table.options);
   const rows = $derived(getST_Rows(table));
+  // The table instance is fixed for the component's life.
+  // svelte-ignore state_referenced_locally
+  useST_RowFlip(table, () => rows);
+
   const isGrid = $derived(!!options.layoutMode?.startsWith('grid'));
   const hasDetailPanel = $derived(!!options.renderDetailPanel);
   const isStickyPinning = $derived(
@@ -64,7 +69,18 @@
   $effect(() => {
     mounted = true;
   });
+  // The head and the pinned rows take a density change with a transition, so
+  // the sticky offsets are measured again once it has run.
+  let settledDensity = $state(0);
+  $effect(() => {
+    void table.atoms.density.get();
+    if (!options.enableRowPinning || !untrack(() => table.getIsSomeRowsPinned()))
+      return;
+    const timeout = setTimeout(() => (settledDensity += 1), 150);
+    return () => clearTimeout(timeout);
+  });
   const stickyHeights = $derived.by(() => {
+    void settledDensity;
     const stickyHeader =
       table.atoms.viewSettings.get().stickyHeader ||
       table.atoms.isFullScreen.get();
@@ -124,12 +140,23 @@
         ),
   );
 
+  // The dragged row stays rendered outside the range, so its `dragend` fires.
+  const draggingRowIndex = $derived.by(() => {
+    const draggingRowId = virtualizer && table.atoms.draggingRow.get()?.id;
+    return draggingRowId
+      ? rows.findIndex((row) => row.id === draggingRowId)
+      : undefined;
+  });
+
   // The store is read untracked: `setOptions` makes it emit, which would
   // re-run this effect forever. With a detail panel every row takes two
   // virtual items, the row and its panel.
   $effect(() => {
     const count = hasDetailPanel ? rows.length * 2 : rows.length;
-    const extraIndexes = pinnedRowIndexes;
+    const extraIndexes =
+      draggingRowIndex === undefined
+        ? pinnedRowIndexes
+        : [draggingRowIndex, ...pinnedRowIndexes];
     const allExpanded = table.atoms.expanded.get() === true;
     if (!scrollElement) return;
     untrack(() => $virtualizer)?.setOptions({
@@ -177,6 +204,11 @@
       : undefined;
   });
 
+  // While the root waits for a stored view (`data-st-view-pending`), every
+  // cell hides its content and shows a skeleton bar.
+  const viewPendingClassName =
+    "group-data-st-view-pending/st:[&_td]:text-transparent group-data-st-view-pending/st:[&_td>*]:invisible group-data-st-view-pending/st:[&_td]:before:absolute group-data-st-view-pending/st:[&_td]:before:inset-s-2 group-data-st-view-pending/st:[&_td]:before:top-1/2 group-data-st-view-pending/st:[&_td]:before:h-4 group-data-st-view-pending/st:[&_td]:before:w-3/5 group-data-st-view-pending/st:[&_td]:before:-translate-y-1/2 group-data-st-view-pending/st:[&_td]:before:rounded group-data-st-view-pending/st:[&_td]:before:bg-muted group-data-st-view-pending/st:[&_td]:before:content-['']";
+
   const bodyStyle = (style: string | false | undefined) =>
     [style, tableBodyProps.style].filter(Boolean).join('; ') || undefined;
 </script>
@@ -186,7 +218,7 @@
   {#if topRows}
     <tbody
       {...tableBodyProps}
-      class={cn(isGrid && 'grid', 'sticky z-1', tableBodyProps.class)}
+      class={cn(viewPendingClassName, isGrid && 'grid', 'sticky z-1', tableBodyProps.class)}
       style={bodyStyle(`top: ${stickyHeights.head - 1}px`)}
     >
       {#each topRows as row, staticRowIndex (row.id)}
@@ -198,7 +230,7 @@
        which grows the body without end. -->
   <tbody
     {...tableBodyProps}
-    class={cn(isGrid && 'grid', 'relative', tableBodyProps.class)}
+    class={cn(viewPendingClassName, isGrid && 'grid', 'relative', tableBodyProps.class)}
     style={bodyStyle(
       [
         $virtualizer && `height: ${$virtualizer.getTotalSize()}px`,
@@ -268,7 +300,7 @@
   {#if bottomRows}
     <tbody
       {...tableBodyProps}
-      class={cn(isGrid && 'grid', 'sticky z-1', tableBodyProps.class)}
+      class={cn(viewPendingClassName, isGrid && 'grid', 'sticky z-1', tableBodyProps.class)}
       style={bodyStyle(`bottom: ${stickyHeights.footer - 1}px`)}
     >
       {#each bottomRows as row, staticRowIndex (row.id)}

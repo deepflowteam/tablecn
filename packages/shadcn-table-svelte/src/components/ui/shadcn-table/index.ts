@@ -79,3 +79,17 @@ export { default as ST_RowActionMenu } from '@/components/ui/shadcn-table/compon
 export { default as ST_EditActionButtons } from '@/components/ui/shadcn-table/components/buttons/ST_EditActionButtons.svelte';
 export { default as ST_EditCellTextField } from '@/components/ui/shadcn-table/components/inputs/ST_EditCellTextField.svelte';
 export { default as ST_EditRowModal } from '@/components/ui/shadcn-table/components/modals/ST_EditRowModal.svelte';
+export { default as ST_GrabHandleButton } from '@/components/ui/shadcn-table/components/buttons/ST_GrabHandleButton.svelte';
+export { default as ST_TableHeadCellGrabHandle } from '@/components/ui/shadcn-table/components/head/ST_TableHeadCellGrabHandle.svelte';
+export { getST_ColumnDragHandlers } from '@/components/ui/shadcn-table/components/head/ST_TableHeadCellGrabHandle.svelte';
+export { default as ST_TableHeadCellLockedOverlay } from '@/components/ui/shadcn-table/components/head/ST_TableHeadCellLockedOverlay.svelte';
+export { default as ST_TableBodyRowGrabHandle } from '@/components/ui/shadcn-table/components/body/ST_TableBodyRowGrabHandle.svelte';
+export { default as ST_ToolbarDropZone } from '@/components/ui/shadcn-table/components/toolbar/ST_ToolbarDropZone.svelte';
+export { default as ST_ViewPendingScript } from '@/components/ui/shadcn-table/components/table/ST_ViewPendingScript.svelte';
+export {
+  flashST_Highlight,
+  useST_ColumnFlip,
+} from '@/components/ui/shadcn-table/hooks/useST_ColumnFlip.svelte';
+export { useST_DragAutoScroll } from '@/components/ui/shadcn-table/hooks/useST_DragAutoScroll.svelte';
+export { useST_RowFlip } from '@/components/ui/shadcn-table/hooks/useST_RowFlip.svelte';
+export { useST_TouchDrag } from '@/components/ui/shadcn-table/hooks/useST_TouchDrag.svelte';
