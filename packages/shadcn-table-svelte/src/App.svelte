@@ -6,6 +6,10 @@
     type ST_ColumnDef,
   } from '@/components/ui/shadcn-table';
   import { makePeople, type Person } from './data';
+  import EditingDemo, {
+    editingModes,
+    type EditingMode,
+  } from './EditingDemo.svelte';
   import FiltersDemo from './FiltersDemo.svelte';
   import RowsDemo, { rowsVariants, type RowsVariant } from './RowsDemo.svelte';
 
@@ -58,6 +62,8 @@
   let filterMode = $state<(typeof filterModes)[number]>('subheader');
 
   let rowsVariant = $state<RowsVariant>('detail');
+
+  let editingMode = $state<EditingMode>('modal');
 
   const selectedCount = $derived(
     Object.keys(paged.atoms.rowSelection.get()).length,
@@ -112,6 +118,20 @@
     </label>
     {#key rowsVariant}
       <RowsDemo variant={rowsVariant} />
+    {/key}
+  </section>
+  <section class="flex flex-col gap-2">
+    <h2 class="text-lg font-semibold">Editing and creating rows</h2>
+    <label class="flex items-center gap-1.5 text-sm text-muted-foreground">
+      Edit display mode
+      <select bind:value={editingMode} class="rounded border px-1 py-0.5">
+        {#each editingModes as mode (mode)}
+          <option value={mode}>{mode}</option>
+        {/each}
+      </select>
+    </label>
+    {#key editingMode}
+      <EditingDemo mode={editingMode} />
     {/key}
   </section>
 </main>
