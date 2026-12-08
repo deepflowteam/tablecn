@@ -3,7 +3,6 @@ import { type Component, type Snippet } from 'svelte';
 // import would leave a side-effect import under verbatimModuleSyntax.
 import type {
   HTMLAttributes,
-  HTMLButtonAttributes,
   HTMLInputAttributes,
   HTMLSelectAttributes,
   HTMLTableAttributes,
@@ -56,7 +55,7 @@ import {
   type VirtualizerOptions,
 } from '@tanstack/svelte-virtual';
 import { type ReadonlyAtom } from '@tanstack/svelte-store';
-import { type ButtonSize, type ButtonVariant } from '@/components/ui/button';
+import { type ButtonProps as ButtonPartProps } from '@/components/ui/button';
 import { type ST_AggregationFns } from '@/components/ui/shadcn-table/shared/fns/aggregationFns';
 import { type ST_FilterFns } from '@/components/ui/shadcn-table/shared/fns/filterFns';
 import { type ST_SortFns } from '@/components/ui/shadcn-table/shared/fns/sortFns';
@@ -113,10 +112,7 @@ export type TableFooterProps = HTMLAttributes<HTMLTableSectionElement>;
 export type TableCellProps = HTMLThAttributes & HTMLTdAttributes;
 
 /** Native button props plus the shadcn `Button` part's `size` and `variant`. */
-export type ButtonProps = HTMLButtonAttributes & {
-  size?: ButtonSize;
-  variant?: ButtonVariant;
-};
+export type ButtonProps = ButtonPartProps;
 
 export type InputProps = HTMLInputAttributes;
 

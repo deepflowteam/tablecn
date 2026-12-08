@@ -20,24 +20,20 @@ const columnTexts = (table: HTMLElement, index: number) =>
   );
 
 describe('Svelte shadcn-table PoC', () => {
-  test('sorts a column from its header', async () => {
+  test('sorts a column from its column menu', async () => {
     render(App);
     await pagedTable()
-      .getByRole('button', { name: 'Sort by Salary descending' })
+      .getByRole('button', { name: 'Salary column menu' })
       .click();
-    await expect
-      .element(
-        pagedTable().getByRole('button', {
-          name: 'Sorted by Salary descending',
-        }),
-      )
-      .toBeVisible();
+    await page.getByRole('menuitem', { name: 'Sort descending' }).click();
     const sortedHeader = () =>
-      (pagedTable().element() as HTMLElement).querySelector('th[aria-sort]');
+      (pagedTable().element() as HTMLElement).querySelector('th[data-sort]');
     await expect
       .poll(() => sortedHeader()?.getAttribute('aria-sort'))
       .toBe('descending');
-    // A number column sorts descending first.
+    await expect
+      .element(pagedTable().getByRole('img', { name: 'Sorted descending' }))
+      .toBeVisible();
     const maxSalary = Math.max(...people.map((p) => p.salary));
     const salaries = columnTexts(pagedTable().element() as HTMLElement, 4);
     expect(salaries[0]).toBe(`$${maxSalary.toLocaleString('en-US')}`);
@@ -54,7 +50,13 @@ describe('Svelte shadcn-table PoC', () => {
 
   test('filters globally', async () => {
     render(App);
-    await page.getByRole('textbox', { name: 'Search' }).first().fill('Nairobi');
+    await page
+      .getByRole('button', { name: 'Show/Hide search' })
+      .first()
+      .click();
+    const search = page.getByRole('textbox', { name: 'Search' }).first();
+    await expect.element(search).toHaveFocus();
+    await search.fill('Nairobi');
     const expected = people.filter((p) => p.city === 'Nairobi').length;
     await expect.element(range()).toHaveTextContent(`1-10 of ${expected}`);
     const cities = columnTexts(pagedTable().element() as HTMLElement, 3);
@@ -63,6 +65,7 @@ describe('Svelte shadcn-table PoC', () => {
 
   test('filters a column', async () => {
     render(App);
+    await page.getByRole('button', { name: 'Show/Hide filters' }).click();
     await page.getByRole('textbox', { name: 'Filter by City' }).fill('Tokyo');
     const expected = people.filter((p) => p.city === 'Tokyo').length;
     await expect.element(range()).toHaveTextContent(`1-10 of ${expected}`);

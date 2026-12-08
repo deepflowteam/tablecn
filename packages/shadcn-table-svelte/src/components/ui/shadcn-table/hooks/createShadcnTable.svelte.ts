@@ -38,6 +38,7 @@ import {
 } from '@/components/ui/shadcn-table/shared/utils/displayColumn.utils';
 import { getST_RowSelectColumnDef } from '@/components/ui/shadcn-table/hooks/display-columns/getST_RowSelectColumnDef';
 import { getST_TableOptions } from '@/components/ui/shadcn-table/hooks/getST_TableOptions';
+import { useST_ViewPersistence } from '@/components/ui/shadcn-table/hooks/useST_ViewPersistence.svelte';
 
 /** The state slices the column transforms read before the table exists. */
 const ST_TRANSFORM_SLICES = [
@@ -237,6 +238,24 @@ export function createShadcnTable<TData extends ST_RowData>(
     if (pageIndex >= pageCount)
       untrack(() => table.setPageIndex(pageCount - 1));
   });
+
+  // Full screen pins the body to the viewport height, and leaving it restores
+  // the height and the scroll position the page had.
+  $effect(() => {
+    const isFullScreen = table.atoms.isFullScreen.get();
+    if (!isFullScreen) return;
+    const initialBodyHeight = document.body.style.height;
+    const previousTop = document.body.getBoundingClientRect().top;
+    document.body.style.height = '100dvh';
+    return () => {
+      document.body.style.height = initialBodyHeight;
+      if (previousTop) {
+        window.scrollTo({ behavior: 'instant', top: -1 * previousTop });
+      }
+    };
+  });
+
+  useST_ViewPersistence(table);
 
   return table;
 }

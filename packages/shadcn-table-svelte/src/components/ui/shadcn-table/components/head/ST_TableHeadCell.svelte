@@ -1,101 +1,201 @@
 <script lang="ts" generics="TData extends ST_RowData">
   import { cn } from '@/lib/utils';
   import ST_Render from '@/components/ui/shadcn-table/components/ST_Render.svelte';
+  import ST_TableHeadCellColumnActionsButton from '@/components/ui/shadcn-table/components/head/ST_TableHeadCellColumnActionsButton.svelte';
+  import ST_TableHeadCellResizeHandle from '@/components/ui/shadcn-table/components/head/ST_TableHeadCellResizeHandle.svelte';
+  import ST_TableHeadCellSortLabel from '@/components/ui/shadcn-table/components/head/ST_TableHeadCellSortLabel.svelte';
   import ST_FilterTextField from '@/components/ui/shadcn-table/components/inputs/ST_FilterTextField.svelte';
+  import ST_ColumnIcon from '@/components/ui/shadcn-table/components/toolbar/ST_ColumnIcon.svelte';
   import {
     type ST_Header,
     type ST_Renderable,
     type ST_RowData,
-    type ST_TableInstance,
+    type TableCellProps,
   } from '@/components/ui/shadcn-table/types';
-  import { getColumnLabel } from '@/components/ui/shadcn-table/shared/utils/filterSummary.utils';
+  import { cellKeyboardShortcuts } from '@/components/ui/shadcn-table/shared/utils/cell.utils';
   import {
+    getCellPinning,
     getCommonSRTCellStyles,
+    gridLineClassName,
     styleToString,
   } from '@/components/ui/shadcn-table/shared/utils/style.utils';
   import { parseFromValuesOrFunc } from '@/components/ui/shadcn-table/shared/utils/utils';
 
   let {
     header,
-    table,
-  }: { header: ST_Header<TData>; table: ST_TableInstance<TData> } = $props();
+    staticColumnIndex,
+    ...rest
+  }: TableCellProps & {
+    header: ST_Header<TData>;
+    staticColumnIndex?: number;
+  } = $props();
 
+  const table = $derived(header.table);
+  const options = $derived(table.options);
   const column = $derived(header.column);
   const columnDef = $derived(column.columnDef);
-  const styles = $derived(
-    getCommonSRTCellStyles({ column, header, table, tableCellProps: {} }),
+  const columnDefType = $derived(columnDef.columnDefType);
+  const isGrid = $derived(!!options.layoutMode?.startsWith('grid'));
+
+  let menuOpen = $state(false);
+
+  const tableCellProps = $derived({
+    ...parseFromValuesOrFunc(options.stTableHeadCellProps, { column, table }),
+    ...parseFromValuesOrFunc(columnDef.stTableHeadCellProps, {
+      column,
+      table,
+    }),
+    ...rest,
+  } as TableCellProps);
+
+  const showColumnActions = $derived(
+    (options.enableColumnActions || columnDef.enableColumnActions) &&
+      columnDef.enableColumnActions !== false &&
+      columnDefType !== 'group',
   );
-  const content = $derived(
-    columnDef.Header !== undefined
-      ? (parseFromValuesOrFunc(columnDef.Header, {
-          column,
-          header,
-          table,
-        }) as ST_Renderable)
-      : (columnDef.header as ST_Renderable),
+  const isColumnPinned = $derived(
+    options.enableColumnPinning && getCellPinning({ column, header }),
+  );
+  const density = $derived(table.atoms.density.get());
+  const viewSettings = $derived(table.atoms.viewSettings.get());
+  const stickyHeader = $derived(
+    table.atoms.isFullScreen.get() || viewSettings.stickyHeader,
+  );
+  const showSubheaderFilter = $derived(
+    options.columnFilterDisplayMode === 'subheader' && column.getCanFilter(),
+  );
+  const showColumnFilters = $derived(table.atoms.showColumnFilters.get());
+  const isLastColumn = $derived(
+    header.headerGroup?.headers.at(-1)?.id === header.id,
   );
   const sorted = $derived(column.getIsSorted());
-  const canSort = $derived(column.getCanSort());
-  const showFilter = $derived(
-    table.atoms.showColumnFilters.get() &&
-      column.getCanFilter() &&
-      columnDef.columnDefType === 'data',
+
+  const headerElement = $derived(
+    (parseFromValuesOrFunc(columnDef.Header, { column, header, table }) ??
+      columnDef.header) as ST_Renderable,
   );
-  const sortLabel = $derived(
-    (sorted === 'asc'
-      ? table.options.localization.sortedByColumnAsc
-      : sorted === 'desc'
-        ? table.options.localization.sortedByColumnDesc
-        : column.getNextSortingOrder() === 'desc'
-          ? table.options.localization.sortByColumnDesc
-          : table.options.localization.sortByColumnAsc
-    ).replace('{column}', getColumnLabel(column)),
+
+  const commonCellStyles = $derived(
+    getCommonSRTCellStyles({ column, header, table, tableCellProps }),
   );
-  const SortIcon = $derived(
-    sorted === 'asc'
-      ? table.options.icons.ArrowUpwardIcon
-      : sorted === 'desc'
-        ? table.options.icons.ArrowDownwardIcon
-        : table.options.icons.SyncAltIcon,
+
+  const alignClassName = $derived(
+    tableCellProps.align === 'center' || columnDefType === 'group'
+      ? 'justify-center text-center'
+      : tableCellProps.align === 'right'
+        ? 'flex-row-reverse text-end'
+        : tableCellProps.align === 'left'
+          ? 'text-start'
+          : columnDefType === 'display'
+            ? 'justify-center text-center'
+            : 'text-start',
   );
+
+  const handleKeyDown = (
+    event: KeyboardEvent & { currentTarget: HTMLTableCellElement },
+  ) => {
+    tableCellProps.onkeydown?.(event);
+    cellKeyboardShortcuts({
+      cellValue: columnDef.header,
+      event,
+      header,
+      table,
+    });
+  };
+
+  const attachCell = (node: HTMLTableCellElement) => {
+    const { id } = column;
+    const refs = table.refs.tableHeadCellRefs.current;
+    refs[id] = node;
+    return () => {
+      if (refs[id] === node) delete refs[id];
+    };
+  };
 </script>
 
 <th
-  aria-sort={sorted === 'asc'
-    ? 'ascending'
-    : sorted === 'desc'
-      ? 'descending'
-      : undefined}
-  class={cn(
-    'px-3 py-2 text-left align-top text-sm font-medium',
-    styles.className,
-  )}
+  aria-sort={sorted ? (sorted === 'asc' ? 'ascending' : 'descending') : 'none'}
   colspan={header.colSpan}
-  data-pinned={column.getIsPinned() || undefined}
-  style={styleToString(styles.style)}
+  data-can-sort={column.getCanSort() || undefined}
+  data-index={staticColumnIndex}
+  data-pinned={!!isColumnPinned || undefined}
+  data-sort={sorted || undefined}
+  scope="col"
+  tabindex={options.enableKeyboardShortcuts ? 0 : undefined}
+  {...tableCellProps}
+  {@attach attachCell}
+  class={cn(
+    'group/th overflow-visible border-b p-0 align-middle text-sm font-medium text-muted-foreground',
+    !(showSubheaderFilter && showColumnFilters) && 'h-10',
+    isGrid && 'flex-col',
+    options.enableMultiSort && column.getCanSort() && 'select-none',
+    stickyHeader && 'sticky top-0 z-2',
+    (stickyHeader || isColumnPinned) && 'bg-background',
+    commonCellStyles.className,
+    '[table[data-size-resetting]_&]:transition-[width,min-width] [table[data-size-resetting]_&]:duration-200 [table[data-size-resetting]_&]:ease-out motion-reduce:[table[data-size-resetting]_&]:transition-none',
+    gridLineClassName(viewSettings.gridLines, isLastColumn),
+    'border-b',
+  )}
+  onkeydown={handleKeyDown}
+  style={[styleToString(commonCellStyles.style), tableCellProps.style]
+    .filter(Boolean)
+    .join('; ')}
 >
   {#if !header.isPlaceholder}
-    <div class="flex w-full flex-col gap-1">
-      <div class="flex items-center gap-1">
-        {#if canSort}
+    {#if tableCellProps.children}
+      {@render tableCellProps.children()}
+    {:else}
+      <!-- A display column's control shares its x with the body cell's, which
+           has no padding. -->
+      <div
+        class={cn(
+          'flex w-full min-w-0 items-center gap-1.5',
+          showSubheaderFilter && showColumnFilters ? 'h-10' : 'h-full',
+          columnDefType === 'display'
+            ? 'p-0'
+            : density === 'compact'
+              ? 'px-2'
+              : density === 'comfortable'
+                ? 'px-3'
+                : 'px-4',
+          alignClassName,
+        )}
+      >
+        <ST_ColumnIcon class="opacity-70" {column} />
+        <!-- A plain text header is the second opener of the column menu; a
+             custom `Header` render keeps its own content and events. -->
+        {#if showColumnActions && !columnDef.Header}
           <button
-            aria-label={sortLabel}
-            class="inline-flex items-center gap-1 rounded-sm hover:text-foreground"
-            onclick={column.getToggleSortingHandler()}
+            aria-label={options.localization.columnMenu.replace(
+              '{column}',
+              String(columnDef.header),
+            )}
+            class="min-w-0 cursor-[inherit] truncate text-start text-sm hover:text-foreground"
+            onclick={() => (menuOpen = true)}
             type="button"
           >
-            <ST_Render value={content} />
-            <SortIcon
-              class={cn('size-3.5', sorted ? 'opacity-100' : 'opacity-30')}
-            />
+            <ST_Render value={headerElement} />
           </button>
         {:else}
-          <ST_Render value={content} />
+          <span class={cn('min-w-0', columnDefType === 'data' && 'truncate')}>
+            <ST_Render value={headerElement} />
+          </span>
+        {/if}
+        {#if column.getCanSort()}
+          <ST_TableHeadCellSortLabel {header} />
+        {/if}
+        {#if showColumnActions}
+          <ST_TableHeadCellColumnActionsButton bind:open={menuOpen} {header} />
         {/if}
       </div>
-      {#if showFilter}
-        <ST_FilterTextField {header} {table} />
-      {/if}
+    {/if}
+  {/if}
+  {#if showSubheaderFilter && showColumnFilters && !header.isPlaceholder}
+    <div class="w-full px-2 pb-2">
+      <ST_FilterTextField {header} {table} />
     </div>
+  {/if}
+  {#if column.getCanResize()}
+    <ST_TableHeadCellResizeHandle {header} />
   {/if}
 </th>

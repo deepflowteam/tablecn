@@ -8,25 +8,41 @@
   import { makePeople, type Person } from './data';
 
   const columns: ST_ColumnDef<Person>[] = [
-    { accessorKey: 'firstName', header: 'First name' },
+    { accessorKey: 'firstName', footer: 'Total', header: 'First name' },
     { accessorKey: 'lastName', header: 'Last name' },
     { accessorKey: 'city', header: 'City' },
     {
       accessorKey: 'salary',
-      header: 'Salary',
       Cell: ({ cell }) => renderSnippet(salary, cell.getValue<number>()),
+      Footer: ({ table }) =>
+        renderSnippet(
+          salary,
+          table
+            .getFilteredRowModel()
+            .rows.reduce((sum, row) => sum + row.original.salary, 0),
+        ),
+      header: 'Salary',
     },
   ];
 
   let people = $state(makePeople(100));
+  let loading = $state(false);
 
   const paged = createShadcnTable({
+    columnFilterDisplayMode: 'subheader',
     columns,
     get data() {
       return people;
     },
     enableRowSelection: true,
-    initialState: { showColumnFilters: true },
+    state: {
+      get showLoadingOverlay() {
+        return loading;
+      },
+      get showProgressBars() {
+        return loading;
+      },
+    },
   });
 
   const virtual = createShadcnTable({
@@ -47,10 +63,16 @@
 
 <main class="mx-auto flex max-w-5xl flex-col gap-8 p-6">
   <section class="flex flex-col gap-2">
-    <h2 class="text-lg font-semibold">Paginated, selectable, filterable</h2>
-    <p class="text-sm text-muted-foreground" data-testid="selected-count">
-      {selectedCount} selected
-    </p>
+    <h2 class="text-lg font-semibold">
+      Toolbars, column actions, pinning, resizing, footer
+    </h2>
+    <div class="flex items-center gap-4 text-sm text-muted-foreground">
+      <span data-testid="selected-count">{selectedCount} selected</span>
+      <label class="flex items-center gap-1.5">
+        <input bind:checked={loading} type="checkbox" />
+        Loading
+      </label>
+    </div>
     <ShadcnTable table={paged} />
   </section>
   <section class="flex flex-col gap-2">

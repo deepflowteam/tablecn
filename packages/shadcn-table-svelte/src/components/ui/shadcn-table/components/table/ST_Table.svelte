@@ -1,65 +1,74 @@
 <script lang="ts" generics="TData extends ST_RowData">
   import { cn } from '@/lib/utils';
   import { attachRef } from '@/components/ui/shadcn-table/hooks/attachRef';
+  import ST_Render from '@/components/ui/shadcn-table/components/ST_Render.svelte';
   import ST_TableBody from '@/components/ui/shadcn-table/components/body/ST_TableBody.svelte';
-  import ST_TableHeadCell from '@/components/ui/shadcn-table/components/head/ST_TableHeadCell.svelte';
+  import ST_TableFooter from '@/components/ui/shadcn-table/components/footer/ST_TableFooter.svelte';
+  import ST_TableHead from '@/components/ui/shadcn-table/components/head/ST_TableHead.svelte';
   import {
     type ST_RowData,
     type ST_TableInstance,
+    type TableProps,
   } from '@/components/ui/shadcn-table/types';
   import {
     parseCSSVarId,
     styleToString,
   } from '@/components/ui/shadcn-table/shared/utils/style.utils';
+  import { parseFromValuesOrFunc } from '@/components/ui/shadcn-table/shared/utils/utils';
 
-  let { table }: { table: ST_TableInstance<TData> } = $props();
+  let {
+    scrollElement,
+    table,
+    ...rest
+  }: TableProps & {
+    /** The scroll box, for the row virtualizer. */
+    scrollElement: HTMLDivElement | null;
+    table: ST_TableInstance<TData>;
+  } = $props();
 
-  const isGrid = $derived(!!table.options.layoutMode?.startsWith('grid'));
+  const options = $derived(table.options);
+  const tableProps = $derived({
+    ...parseFromValuesOrFunc(options.stTableProps, { table }),
+    ...rest,
+  });
+  const caption = $derived(
+    parseFromValuesOrFunc(options.renderCaption, { table }),
+  );
   const columnSizeVars = $derived.by(() => {
-    const sizes: Record<string, number> = {};
+    const sizes: Record<string, number | string | undefined> = {};
     for (const header of table.getFlatHeaders()) {
       const size = header.getSize();
       sizes[`--header-${parseCSSVarId(header.id)}-size`] = size;
       sizes[`--col-${parseCSSVarId(header.column.id)}-size`] = size;
     }
+    // Grid columns grow into spare width; past the frame they keep their set
+    // widths and the box scrolls sideways.
+    sizes.minWidth =
+      options.layoutMode === 'grid' ? `${table.getTotalSize()}px` : undefined;
     return sizes;
-  });
-  const isVirtual = $derived(!!table.options.enableRowVirtualization);
-
-  // State, not only the ref: the body's virtualizer waits for this element,
-  // and a child's effects run before the parent's `bind:this` lands.
-  let containerElement = $state<HTMLDivElement | null>(null);
-  $effect(() => {
-    table.refs.tableContainerRef.current = containerElement;
   });
 </script>
 
-<div
-  bind:this={containerElement}
-  class={cn('relative w-full overflow-auto', isVirtual && 'max-h-[600px]')}
-  data-slot="st-table-container"
+<table
+  {...tableProps}
+  {@attach attachRef(table.refs.tableRef)}
+  class={cn(
+    'relative w-full caption-bottom border-separate border-spacing-0',
+    options.layoutMode?.startsWith('grid') && 'grid',
+    tableProps.class,
+  )}
+  style={[styleToString(columnSizeVars), tableProps.style]
+    .filter(Boolean)
+    .join('; ')}
 >
-  <table
-    {@attach attachRef(table.refs.tableRef)}
-    class={cn('w-full caption-bottom border-separate border-spacing-0', isGrid && 'grid')}
-    style={styleToString(columnSizeVars)}
-  >
-    <thead
-      {@attach attachRef(table.refs.tableHeadRef)}
-      class={cn(
-        isGrid && 'grid',
-        (isVirtual || table.options.enableStickyHeader) &&
-          'sticky top-0 z-3 bg-background',
-      )}
-    >
-      {#each table.getHeaderGroups() as headerGroup (headerGroup.id)}
-        <tr class={cn('w-full border-b', isGrid && 'flex')}>
-          {#each headerGroup.headers as header (header.id)}
-            <ST_TableHeadCell {header} {table} />
-          {/each}
-        </tr>
-      {/each}
-    </thead>
-    <ST_TableBody scrollElement={containerElement} {table} />
-  </table>
-</div>
+  {#if caption != null && caption !== false}
+    <caption><ST_Render value={caption} /></caption>
+  {/if}
+  {#if options.enableTableHead}
+    <ST_TableHead {table} />
+  {/if}
+  <ST_TableBody {scrollElement} {table} />
+  {#if options.enableTableFooter}
+    <ST_TableFooter {table} />
+  {/if}
+</table>

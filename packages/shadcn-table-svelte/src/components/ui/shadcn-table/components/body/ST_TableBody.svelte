@@ -27,7 +27,9 @@
     ? createVirtualizer<HTMLDivElement, HTMLTableRowElement>({
         count: 0,
         estimateSize: () =>
-          table.atoms.density.get() === 'compact' ? 33 : 41,
+          ({ comfortable: 48, compact: 40, spacious: 56 })[
+            table.atoms.density.get()
+          ],
         getScrollElement: () => scrollElement,
         overscan: 4,
         ...parseFromValuesOrFunc(table.options.rowVirtualizerOptions, {
@@ -53,6 +55,7 @@
       {#if rows[virtualRow.index]}
         <ST_TableBodyRow
           measureElement={$virtualizer.measureElement}
+          numRows={rows.length}
           row={rows[virtualRow.index]}
           staticRowIndex={virtualRow.index}
           {table}
@@ -62,7 +65,7 @@
     {/each}
   {:else}
     {#each rows as row, staticRowIndex (row.id)}
-      <ST_TableBodyRow {row} {staticRowIndex} {table} />
+      <ST_TableBodyRow numRows={rows.length} {row} {staticRowIndex} {table} />
     {/each}
   {/if}
   {#if !rows.length}
