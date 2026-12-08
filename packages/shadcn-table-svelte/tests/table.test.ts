@@ -65,7 +65,10 @@ describe('Svelte shadcn-table PoC', () => {
 
   test('filters a column', async () => {
     render(App);
-    await page.getByRole('button', { name: 'Show/Hide filters' }).click();
+    await page
+      .getByRole('button', { name: 'Show/Hide filters' })
+      .first()
+      .click();
     await page.getByRole('textbox', { name: 'Filter by City' }).fill('Tokyo');
     const expected = people.filter((p) => p.city === 'Tokyo').length;
     await expect.element(range()).toHaveTextContent(`1-10 of ${expected}`);

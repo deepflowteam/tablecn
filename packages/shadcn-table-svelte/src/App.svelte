@@ -6,6 +6,7 @@
     type ST_ColumnDef,
   } from '@/components/ui/shadcn-table';
   import { makePeople, type Person } from './data';
+  import FiltersDemo from './FiltersDemo.svelte';
 
   const columns: ST_ColumnDef<Person>[] = [
     { accessorKey: 'firstName', footer: 'Total', header: 'First name' },
@@ -52,6 +53,9 @@
     enableRowVirtualization: true,
   });
 
+  const filterModes = ['subheader', 'popover', 'chips'] as const;
+  let filterMode = $state<(typeof filterModes)[number]>('subheader');
+
   const selectedCount = $derived(
     Object.keys(paged.atoms.rowSelection.get()).length,
   );
@@ -78,5 +82,19 @@
   <section class="flex flex-col gap-2">
     <h2 class="text-lg font-semibold">10,000 rows, virtualized</h2>
     <ShadcnTable table={virtual} />
+  </section>
+  <section class="flex flex-col gap-2">
+    <h2 class="text-lg font-semibold">Filters: every variant</h2>
+    <label class="flex items-center gap-1.5 text-sm text-muted-foreground">
+      Filter display mode
+      <select bind:value={filterMode} class="rounded border px-1 py-0.5">
+        {#each filterModes as mode (mode)}
+          <option value={mode}>{mode}</option>
+        {/each}
+      </select>
+    </label>
+    {#key filterMode}
+      <FiltersDemo mode={filterMode} />
+    {/key}
   </section>
 </main>
