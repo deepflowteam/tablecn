@@ -54,9 +54,11 @@
   };
 </script>
 
+<!-- The click handler selects, with its event for Shift ranges; the part's own
+     toggle writes nowhere, so the box always shows the table's state. -->
 <Checkbox
   aria-label={label}
-  {checked}
+  bind:checked={() => checked, () => {}}
   disabled={row ? !row.getCanSelect() : false}
   {indeterminate}
   {onclick}
