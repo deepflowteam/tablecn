@@ -11,7 +11,7 @@
     "sync-core": "node scripts/sync-core.mjs"
   },
   "dependencies": {
-    "@lucide/svelte": "^1.88.0",
+    "@lucide/svelte": "^1.89.0",
     "@tanstack/match-sorter-utils": "8.19.4",
     "@tanstack/svelte-store": "0.12.4",
     "@tanstack/svelte-table": "9.3.2",
