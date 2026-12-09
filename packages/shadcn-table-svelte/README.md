@@ -371,9 +371,15 @@ pnpm --filter shadcn-table-svelte install-e2e     # install into new apps, see b
 pnpm test svelte                                  # check, test and registry:check
 ```
 
-`install-e2e [sveltekit|vite] [--keep]` builds the registry into a temp folder,
-serves it on a local port and, for a new SvelteKit app (`sv create`) and a new
-Vite app (`create-vite`, `$lib` alias), both in the OS temp folder, runs
-`shadcn-svelte init`, `add` of the table, a page with three rows,
-`svelte-check` and `vite build`; the SvelteKit page must also render the rows
-on the server. It needs the network (npm, the shadcn-svelte registry).
+`install-e2e [sveltekit|vite|monorepo] [--ui <dir>] [--keep]` builds the
+registry into a temp folder, serves it on a local port and, for a new SvelteKit
+app (`sv create`) and a new Vite app (`create-vite`, `$lib` alias), both in the
+OS temp folder, runs `shadcn-svelte init`, `add` of the table, a page with
+three rows, `svelte-check` and `vite build`; the SvelteKit page must also
+render the rows on the server. `monorepo` (bun) copies the workspace UI package
+`--ui <dir>` (config, `scripts/`, utils, hooks, stylesheet, existing parts,
+the workspace packages it depends on and `bun.lock`; the package itself is
+only read) into a temp workspace, runs `add:ui` with `n` to every overwrite
+question, `postui:add` and `svelte-check`, and fails when an existing part
+changed or the installed item has an error. It needs the network (npm, the
+shadcn-svelte registry).
