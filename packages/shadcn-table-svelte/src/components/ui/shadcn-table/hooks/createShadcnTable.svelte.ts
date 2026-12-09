@@ -311,15 +311,33 @@ export function createShadcnTable<TData extends ST_RowData>(
     options as unknown as TableOptions<ST_Features, TData>,
   ) as unknown as ST_TableInstance<TData>;
 
-  // A filter can leave the page index past the last page.
+  // A filter can leave the page index past the last page. The check runs when
+  // the row count or the paging inputs change, not on a page change alone, and
+  // `rowCount` counts the rows of a server-side table.
+  let lastPageCheck: unknown[] | null = null;
   $effect(() => {
-    if (!table.options.enablePagination) return;
-    if (table.atoms.isLoading.get() || table.atoms.showSkeletons.get()) return;
-    const { pageIndex, pageSize } = table.atoms.pagination.get();
-    const rowCount = table.getPrePaginatedRowModel().rows.length;
-    const pageCount = rowCount > 0 ? Math.ceil(rowCount / pageSize) : 1;
-    if (pageIndex >= pageCount)
-      untrack(() => table.setPageIndex(pageCount - 1));
+    const totalRowCount =
+      table.options.rowCount ?? table.getPrePaginatedRowModel().rows.length;
+    const { enablePagination } = table.options;
+    const isLoading = table.atoms.isLoading.get();
+    const showSkeletons = table.atoms.showSkeletons.get();
+    untrack(() => {
+      const inputs = [
+        totalRowCount,
+        enablePagination,
+        isLoading,
+        showSkeletons,
+      ];
+      if (lastPageCheck?.every((input, i) => input === inputs[i])) return;
+      lastPageCheck = inputs;
+      if (!enablePagination || isLoading || showSkeletons) return;
+      const { pageIndex, pageSize } = table.atoms.pagination.get();
+      const totalPages =
+        totalRowCount > 0 ? Math.ceil(totalRowCount / pageSize) : 1;
+      if (pageIndex < 0 || pageIndex >= totalPages) {
+        table.setPageIndex(totalPages - 1);
+      }
+    });
   });
 
   // A display column that comes or goes (grouping, the row numbers setting)
