@@ -596,9 +596,9 @@ const installMonorepo = async (url) => {
       }
     }
     const index = fs.readFileSync(path.join(tablecn, 'index.ts'), 'utf8');
-    if (!index.includes(`'${config.aliases.components}/tablecn/types.js'`)) {
+    if (!index.includes(`'./types.js'`)) {
       throw new Error(
-        `index.ts does not import through ${config.aliases.components}`,
+        'index.ts does not import its own files by relative path',
       );
     }
     const consumer = 'src/TablecnConsumer.svelte';
