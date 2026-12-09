@@ -17,7 +17,7 @@
     virtualRow,
     ...rest
   }: TableCellProps & {
-    measureElement?: (node: HTMLTableRowElement | null | undefined) => void;
+    measureElement?: (node: HTMLTableRowElement | null) => void;
     row: ST_Row<TData>;
     staticRowIndex: number;
     /** The virtual item of the row the panel belongs to. */

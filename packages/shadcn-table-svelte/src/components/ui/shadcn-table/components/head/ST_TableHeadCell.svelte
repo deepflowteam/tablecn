@@ -40,7 +40,7 @@
   }: TableCellProps & {
     header: ST_Header<TData>;
     /** The column virtualizer's, which reads the width of the cell. */
-    measureElement?: (node: HTMLTableCellElement | null | undefined) => void;
+    measureElement?: (node: HTMLTableCellElement | null) => void;
     staticColumnIndex?: number;
   } = $props();
 

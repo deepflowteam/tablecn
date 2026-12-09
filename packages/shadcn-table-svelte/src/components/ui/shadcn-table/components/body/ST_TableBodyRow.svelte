@@ -30,7 +30,7 @@
     ...rest
   }: TableRowProps & {
     columnVirtualizer?: ST_ColumnVirtualizer;
-    measureElement?: (node: HTMLTableRowElement | null | undefined) => void;
+    measureElement?: (node: HTMLTableRowElement | null) => void;
     numRows?: number;
     /** The sticky pinned rows in the order the body shows them. */
     pinnedRowIds?: string[];
