@@ -10,7 +10,8 @@
     "test": "vitest run",
     "sync-core": "node scripts/sync-core.mjs",
     "registry:build": "node scripts/registry.mjs",
-    "registry:check": "node scripts/registry.mjs --check"
+    "registry:check": "node scripts/registry.mjs --check",
+    "install-e2e": "node scripts/install-e2e.mjs"
   },
   "dependencies": {
     "@internationalized/date": "^3.12.0",
