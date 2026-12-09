@@ -193,7 +193,9 @@ export function createShadcnTable<TData extends ST_RowData>(
   const callerAtoms = mountOptions.atoms ?? {};
   const ownedAtoms: Partial<ST_TransformAtoms> = {};
   const transformVersions = $state(
-    Object.fromEntries(ST_TRANSFORM_SLICES.map((slice) => [slice, 0])),
+    Object.fromEntries(
+      ST_TRANSFORM_SLICES.map((slice) => [slice, 0]),
+    ) as Record<ST_TransformSlice, number>,
   );
   for (const slice of ST_TRANSFORM_SLICES) {
     if (!callerAtoms[slice]) {

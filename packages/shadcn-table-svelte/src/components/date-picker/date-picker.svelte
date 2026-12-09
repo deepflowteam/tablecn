@@ -180,7 +180,7 @@
 
   const pickRange = (next: { end?: DateValue; start?: DateValue }) => {
     if (!next?.start || !next.end) return;
-    const withTime = (day: DateValue, index: number) =>
+    const withTime = (day: DateValue, index: 0 | 1) =>
       type === 'datetime'
         ? `${day.toString()}T${timePart(ends[index]) || (index ? '23:59' : '00:00')}`
         : day.toString();

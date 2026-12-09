@@ -1,7 +1,10 @@
 [
   "features/stConfigFeature.ts",
   "features/stRefsFeature.ts",
+  "shared/fns/filterFns.ts",
+  "shared/fns/sortFns.ts",
   "shared/utils/cell.utils.ts",
+  "shared/utils/column.utils.ts",
   "shared/utils/drag.utils.ts",
   "shared/utils/row.utils.ts",
   "shared/utils/style.utils.ts",

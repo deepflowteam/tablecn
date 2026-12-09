@@ -85,7 +85,7 @@ export const useST_ColumnVirtualizer = <TData extends ST_RowData>(
     untrack(() =>
       virtualizer?.setOptions({
         count: visibleColumns.length,
-        estimateSize: (index: number) => visibleColumns[index].getSize(),
+        estimateSize: (index: number) => visibleColumns[index]!.getSize(),
         rangeExtractor: (range: Range) => {
           const indexes = extraIndexRangeExtractor(range, extraIndex);
           if (!left.length && !right.length) return indexes;

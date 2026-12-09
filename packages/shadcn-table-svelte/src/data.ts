@@ -45,18 +45,22 @@ const cities = [
 const departments = ['Design', 'Engineering', 'Finance', 'Support'];
 const skills = ['Go', 'Python', 'Rust', 'Svelte', 'TypeScript'];
 
+/** The item at `index`, wrapped around the list. */
+const pick = (list: readonly string[], index: number): string =>
+  list[index % list.length]!;
+
 /** Deterministic rows: the same count always gives the same people. */
 export const makePeople = (count: number): Person[] =>
   Array.from({ length: count }, (_, i) => ({
     active: i % 3 !== 0,
     age: 20 + ((i * 7) % 45),
-    city: cities[(i * 5) % cities.length],
-    department: departments[i % departments.length],
-    firstName: firstNames[i % firstNames.length],
+    city: pick(cities, i * 5),
+    department: pick(departments, i),
+    firstName: pick(firstNames, i),
     lastLogin: new Date(2026, 10, 1 + (i % 28), (i * 5) % 24, (i * 15) % 60),
-    lastName: lastNames[(i * 3) % lastNames.length],
+    lastName: pick(lastNames, i * 3),
     salary: 40_000 + ((i * 7919) % 90_000),
     shiftStart: new Date(2026, 0, 1, 6 + (i % 12), (i % 2) * 30),
-    skill: skills[(i * 2) % skills.length],
+    skill: pick(skills, i * 2),
     startDate: new Date(2020 + (i % 6), (i * 5) % 12, 1 + ((i * 11) % 28)),
   }));

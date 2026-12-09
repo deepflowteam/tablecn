@@ -24,7 +24,7 @@ const headerTexts = () =>
 const cellOf = (row: Element, header: string) =>
   row.querySelectorAll<HTMLTableCellElement>('td')[
     headerTexts().findIndex((text) => text.startsWith(header))
-  ];
+  ]!;
 const text = (element: Element) =>
   element.textContent?.replace(/\s+/g, ' ').trim();
 const rangeText = () =>
@@ -41,10 +41,10 @@ describe('Svelte shadcn-table rows', () => {
     const expand = page.getByRole('button', { name: 'Expand', exact: true });
     await expand.first().click();
     await expect.poll(() => panels().length).toBe(1);
-    expect(panels()[0].textContent).toContain('Ada Lovelace');
-    expect(panels()[0].textContent).toContain('Go in Design, Seoul');
+    expect(panels()[0]!.textContent).toContain('Ada Lovelace');
+    expect(panels()[0]!.textContent).toContain('Go in Design, Seoul');
     // The panel is the row after its own.
-    const panelRow = panels()[0].closest('tr')!;
+    const panelRow = panels()[0]!.closest('tr')!;
     expect(panelRow.previousElementSibling?.textContent).toContain('Lovelace');
     expect(panelRow.querySelector('td')!.colSpan).toBe(headerTexts().length);
     await expand.first().click();
@@ -82,7 +82,7 @@ describe('Svelte shadcn-table rows', () => {
     });
     const top = people.reduce((a, b) => (b.salary > a.salary ? b : a));
     await expect
-      .poll(() => cellOf(bodyRows()[0], '#').textContent?.trim())
+      .poll(() => cellOf(bodyRows()[0]!, '#').textContent?.trim())
       .toBe(String(people.indexOf(top) + 1));
   });
 
@@ -94,14 +94,14 @@ describe('Svelte shadcn-table rows', () => {
       .first()
       .click();
     await expect.poll(() => bodyRows().length).toBe(8);
-    expect(rowTexts(bodyRows()[1])).toContain(people[10].lastName);
+    expect(rowTexts(bodyRows()[1]!)).toContain(people[10]!.lastName);
     // A sub row's button is indented by its depth; a leaf's is disabled.
     const buttons = () =>
       bodyRows().map(
         (row) => row.querySelector<HTMLButtonElement>('td button')!,
       );
-    expect(buttons()[1].style.marginLeft).toBe('16px');
-    expect(buttons()[2].disabled).toBe(true);
+    expect(buttons()[1]!.style.marginLeft).toBe('16px');
+    expect(buttons()[2]!.disabled).toBe(true);
     await page.getByRole('button', { name: 'Expand all' }).click();
     // 5 managers, 15 reports, 5 reports of the first reports: two pages.
     await expect.poll(rangeText).toBe('1-10 of 25');
@@ -127,16 +127,16 @@ describe('Svelte shadcn-table rows', () => {
     expect(cellOf(groupRow(), 'City').textContent?.trim()).toBe('');
     groupRow().querySelector<HTMLButtonElement>('td button')!.click();
     await expect.poll(() => bodyRows().length).toBe(10);
-    expect(rowTexts(bodyRows()[1])).toContain(design[0].lastName);
+    expect(rowTexts(bodyRows()[1]!)).toContain(design[0]!.lastName);
     // A leaf row shows no aggregate.
-    expect(cellOf(bodyRows()[1], 'Salary').textContent?.trim()).toBe(
-      String(design[0].salary),
+    expect(cellOf(bodyRows()[1]!, 'Salary').textContent?.trim()).toBe(
+      String(design[0]!.salary),
     );
   });
 
   test('pins a row sticky and unpins it', async () => {
     render(RowsDemo, { variant: 'pinning' });
-    const third = () => bodyRows()[2];
+    const third = () => bodyRows()[2]!;
     await page.getByRole('button', { name: 'Pin' }).nth(2).click();
     await expect.poll(() => third().getAttribute('data-pinned')).toBe('true');
     expect(getComputedStyle(third()).position).toBe('sticky');
@@ -145,9 +145,9 @@ describe('Svelte shadcn-table rows', () => {
     // A second pin stacks below the first.
     await page.getByRole('button', { name: 'Pin' }).nth(4).click();
     await expect
-      .poll(() => bodyRows()[4].getAttribute('data-pinned'))
+      .poll(() => bodyRows()[4]!.getAttribute('data-pinned'))
       .toBe('true');
-    expect(bodyRows()[4].style.top).toBe('48px');
+    expect(bodyRows()[4]!.style.top).toBe('48px');
     expect(third().style.bottom).toBe('48px');
     third().querySelector<HTMLButtonElement>('td button')!.click();
     await expect.poll(() => third().getAttribute('data-pinned')).toBeNull();
@@ -164,20 +164,20 @@ describe('Svelte shadcn-table rows', () => {
     // Every unpinned row has a top and a bottom button.
     const pinButtons = (row: Element) =>
       row.querySelector('td')!.querySelectorAll<HTMLButtonElement>('button');
-    expect(pinButtons(bodyRows()[0]).length).toBe(2);
-    pinButtons(bodyRows()[2])[0].click();
+    expect(pinButtons(bodyRows()[0]!).length).toBe(2);
+    pinButtons(bodyRows()[2]!)[0]!.click();
     await expect.poll(() => bodies().length).toBe(2);
-    expect(bodies()[0].textContent).toContain(people[2].lastName);
-    expect(getComputedStyle(bodies()[0]).position).toBe('sticky');
-    expect(bodies()[1].querySelectorAll('tr').length).toBe(9);
-    const center = () => [...bodies()[1].querySelectorAll('tr')];
-    pinButtons(center()[0])[1].click();
+    expect(bodies()[0]!.textContent).toContain(people[2]!.lastName);
+    expect(getComputedStyle(bodies()[0]!).position).toBe('sticky');
+    expect(bodies()[1]!.querySelectorAll('tr').length).toBe(9);
+    const center = () => [...bodies()[1]!.querySelectorAll('tr')];
+    pinButtons(center()[0]!)[1]!.click();
     await expect.poll(() => bodies().length).toBe(3);
-    expect(bodies()[2].textContent).toContain(people[0].lastName);
+    expect(bodies()[2]!.textContent).toContain(people[0]!.lastName);
     // The pinned row's one button unpins it.
-    bodies()[0].querySelector<HTMLButtonElement>('td button')!.click();
+    bodies()[0]!.querySelector<HTMLButtonElement>('td button')!.click();
     await expect.poll(() => bodies().length).toBe(2);
-    expect(bodies()[0].querySelectorAll('tr').length).toBe(9);
+    expect(bodies()[0]!.querySelectorAll('tr').length).toBe(9);
   });
 
   test('pins the selected rows', async () => {
@@ -195,12 +195,12 @@ describe('Svelte shadcn-table rows', () => {
       .nth(1)
       .click();
     await expect
-      .poll(() => bodyRows()[1].getAttribute('data-pinned'))
+      .poll(() => bodyRows()[1]!.getAttribute('data-pinned'))
       .toBe('true');
     // The pinned row stays in the body on the next page.
     await page.getByRole('button', { name: 'Go to next page' }).click();
     await expect.poll(() => bodyRows().length).toBe(11);
-    expect(rowTexts(bodyRows()[0])).toContain(people[1].lastName);
+    expect(rowTexts(bodyRows()[0]!)).toContain(people[1]!.lastName);
     await page
       .getByRole('checkbox', { name: 'Toggle select row' })
       .first()
@@ -212,7 +212,8 @@ describe('Svelte shadcn-table rows', () => {
     render(RowsDemo, { variant: 'actions' });
     // The actions column is last and pinned to the end.
     expect(headerTexts().at(-1)).toBe('Actions');
-    const lastCell = bodyRows()[0].querySelector<HTMLElement>('td:last-child')!;
+    const lastCell =
+      bodyRows()[0]!.querySelector<HTMLElement>('td:last-child')!;
     expect(lastCell.getAttribute('data-pinned')).toBe('true');
     await page.getByRole('button', { name: 'Row Actions' }).nth(1).click();
     await page.getByRole('menuitem', { name: 'Send email' }).click();
@@ -251,7 +252,7 @@ describe('Svelte shadcn-table rows', () => {
     });
     expect(headerTexts()[0]).toBe('Actions');
     expect(
-      bodyRows()[0].querySelector('td')!.querySelector('button'),
+      bodyRows()[0]!.querySelector('td')!.querySelector('button'),
     ).not.toBeNull();
   });
 
@@ -264,13 +265,13 @@ describe('Svelte shadcn-table rows', () => {
       variant: 'actions',
     });
     await expect
-      .poll(() => bodyRows()[3].querySelector('td:last-child')?.textContent)
+      .poll(() => bodyRows()[3]!.querySelector('td:last-child')?.textContent)
       .toContain('#3');
   });
 
   test('opens the cell action menu on a right click', async () => {
     render(RowsDemo, { variant: 'actions' });
-    const cell = cellOf(bodyRows()[1], 'City');
+    const cell = cellOf(bodyRows()[1]!, 'City');
     await userEvent.click(cell, { button: 'right' });
     await expect
       .element(page.getByRole('menuitem', { name: 'Log value' }))
@@ -287,7 +288,7 @@ describe('Svelte shadcn-table rows', () => {
       .spyOn(navigator.clipboard, 'writeText')
       .mockResolvedValue();
     render(RowsDemo, { variant: 'actions' });
-    const cell = cellOf(bodyRows()[0], 'Last name');
+    const cell = cellOf(bodyRows()[0]!, 'Last name');
     cell.focus();
     cell.dispatchEvent(
       new MouseEvent('contextmenu', { bubbles: true, cancelable: true }),
@@ -318,11 +319,11 @@ describe('Svelte shadcn-table rows', () => {
       .spyOn(navigator.clipboard, 'writeText')
       .mockResolvedValue();
     render(RowsDemo, { variant: 'detail' });
-    const cell = cellOf(bodyRows()[0], 'City');
+    const cell = cellOf(bodyRows()[0]!, 'City');
     const button = cell.querySelector<HTMLButtonElement>('button')!;
     expect(button.textContent?.trim()).toBe('Seoul');
     // Only the column that asks for it has the button.
-    expect(cellOf(bodyRows()[0], 'Last name').querySelector('button')).toBe(
+    expect(cellOf(bodyRows()[0]!, 'Last name').querySelector('button')).toBe(
       null,
     );
     await userEvent.hover(button);
@@ -341,9 +342,9 @@ describe('Svelte shadcn-table rows', () => {
       ...document.querySelectorAll('mark[data-slot="st-match-highlight"]'),
     ];
     await expect.poll(() => marks().length).toBe(10);
-    expect(marks()[0].textContent).toBe('Nairo');
+    expect(marks()[0]!.textContent).toBe('Nairo');
     // The cell still reads as its whole value.
-    const note = marks()[0].closest('[role="note"]')!;
+    const note = marks()[0]!.closest('[role="note"]')!;
     expect(note.getAttribute('aria-label')).toBe('Nairobi');
     expect(note.textContent).toBe('Nairobi');
   });
@@ -374,13 +375,13 @@ describe('Svelte shadcn-table rows', () => {
     render(RowsDemo, {
       options: {
         data: [
-          { ...people[0], lastName: 'A surname that is far too long to fit' },
+          { ...people[0]!, lastName: 'A surname that is far too long to fit' },
         ],
         initialState: { columnSizing: { lastName: 80 } },
       },
       variant: 'pinning',
     });
-    const row = bodyRows()[0];
+    const row = bodyRows()[0]!;
     await userEvent.hover(cellOf(row, 'First name').querySelector('span')!);
     await userEvent.hover(cellOf(row, 'Last name').querySelector('span')!);
     await expect
@@ -506,7 +507,7 @@ describe('Svelte shadcn-table rows', () => {
       .first()
       .click();
     await expect.poll(() => panels().length).toBe(1);
-    const panelRow = panels()[0].closest('tr')!;
+    const panelRow = panels()[0]!.closest('tr')!;
     expect(panelRow.getAttribute('data-index')).toBe('1');
     expect(panelRow.style.top).toBe('48px');
     // The rows below move down by the panel's measured height.
@@ -526,7 +527,7 @@ describe('Svelte shadcn-table rows', () => {
     await page.getByRole('button', { name: 'Pin' }).nth(2).click();
     await expect
       .poll(() => pinned()?.textContent)
-      .toContain(people[2].lastName);
+      .toContain(people[2]!.lastName);
     expect(getComputedStyle(pinned()!).position).toBe('sticky');
     const container = tableElement().closest<HTMLElement>(
       '[data-slot="st-table-container"]',
@@ -536,7 +537,7 @@ describe('Svelte shadcn-table rows', () => {
       .poll(() => tableElement().querySelector('tr[data-index="99"]'))
       .not.toBeNull();
     // Still rendered, and stuck right below the sticky head.
-    expect(pinned()?.textContent).toContain(people[2].lastName);
+    expect(pinned()?.textContent).toContain(people[2]!.lastName);
     await expect
       .poll(() =>
         Math.round(

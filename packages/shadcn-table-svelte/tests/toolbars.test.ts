@@ -240,7 +240,7 @@ describe('Svelte shadcn-table toolbars and columns', () => {
     render(App);
     await toolbarButton('View settings').click();
     const secondRow = () =>
-      tableElement().querySelectorAll<HTMLElement>('tbody tr')[1];
+      tableElement().querySelectorAll<HTMLElement>('tbody tr')[1]!;
     const background = () => getComputedStyle(secondRow()).backgroundColor;
     const plain = background();
     await page.getByRole('switch', { name: 'Alternating row colors' }).click();

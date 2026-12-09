@@ -1,19 +1,24 @@
-<script lang="ts" generics="TData extends ST_RowData">
-  import { Checkbox } from '@/components/ui/checkbox';
-  import { Label } from '@/components/ui/label';
-  import { cn } from '@/lib/utils';
+<script lang="ts" module>
   import {
     type CheckboxProps,
     type ST_Column,
     type ST_RowData,
   } from '@/components/ui/shadcn-table/types';
+
+  export interface ST_FilterCheckboxProps<TData extends ST_RowData>
+    extends CheckboxProps {
+    column: ST_Column<TData>;
+  }
+</script>
+
+<script lang="ts" generics="TData extends ST_RowData">
+  import { Checkbox } from '@/components/ui/checkbox';
+  import { Label } from '@/components/ui/label';
+  import { cn } from '@/lib/utils';
   import { parseFromValuesOrFunc } from '@/components/ui/shadcn-table/shared/utils/utils';
   import ST_Tooltip from '@/components/ui/shadcn-table/components/buttons/ST_Tooltip.svelte';
 
-  let {
-    column,
-    ...rest
-  }: CheckboxProps & { column: ST_Column<TData> } = $props();
+  let { column, ...rest }: ST_FilterCheckboxProps<TData> = $props();
 
   const table = $derived(column.table);
   const columnDef = $derived(column.columnDef);

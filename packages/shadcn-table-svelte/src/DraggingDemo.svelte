@@ -55,7 +55,7 @@
           const hoveredRow = table.atoms.hoveredRow.get();
           if (!draggingRow || hoveredRow?.index === undefined) return;
           const next = [...people];
-          next.splice(hoveredRow.index, 0, next.splice(draggingRow.index, 1)[0]);
+          next.splice(hoveredRow.index, 0, ...next.splice(draggingRow.index, 1));
           people = next;
         },
       }),

@@ -24,7 +24,7 @@ const cellText = (rowIndex: number, header: string) =>
 const inputOf = (rowIndex: number, header: string) =>
   cellOf(rowIndex, header)?.querySelector<HTMLInputElement>('input') ?? null;
 const rowButton = (rowIndex: number, name: string) =>
-  page.elementLocator(bodyRows()[rowIndex]).getByRole('button', { name });
+  page.elementLocator(bodyRows()[rowIndex]!).getByRole('button', { name });
 const log = () => page.getByTestId('editing-log');
 const dialog = () => page.getByRole('dialog');
 const dialogCount = () => document.querySelectorAll('[role="dialog"]').length;
@@ -151,7 +151,7 @@ describe('Svelte shadcn-table editing', () => {
     // The menu button gives way to Cancel and Save.
     await expect.element(rowButton(0, 'Save')).toBeVisible();
     expect(
-      bodyRows()[0].querySelector('button[aria-label="Row actions"]'),
+      bodyRows()[0]!.querySelector('button[aria-label="Row actions"]'),
     ).toBeNull();
   });
 
@@ -284,7 +284,7 @@ describe('Svelte shadcn-table editing', () => {
     await expect.element(rowButton(0, 'Save')).toBeDisabled();
     await expect.element(rowButton(0, 'Cancel')).toBeEnabled();
     expect(
-      bodyRows()[0].querySelector('button[aria-label="Save"] [role="status"]'),
+      bodyRows()[0]!.querySelector('button[aria-label="Save"] [role="status"]'),
     ).not.toBeNull();
   });
 
@@ -383,9 +383,11 @@ describe('Svelte shadcn-table editing', () => {
   test('a row with editing off has no edit button', async () => {
     render(EditingDemo, { mode: 'row' });
     await expect.element(rowButton(0, 'Edit')).toBeVisible();
-    expect(bodyRows()[1].querySelector('button[aria-label="Edit"]')).toBeNull();
     expect(
-      bodyRows()[2].querySelector('button[aria-label="Edit"]'),
+      bodyRows()[1]!.querySelector('button[aria-label="Edit"]'),
+    ).toBeNull();
+    expect(
+      bodyRows()[2]!.querySelector('button[aria-label="Edit"]'),
     ).not.toBeNull();
   });
 

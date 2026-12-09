@@ -66,8 +66,7 @@
     to: number,
   ): ST_SortingState => {
     const next = [...rules];
-    const [moved] = next.splice(from, 1);
-    next.splice(to, 0, moved);
+    next.splice(to, 0, ...next.splice(from, 1));
     return next;
   };
 
@@ -108,7 +107,7 @@
             <icons.SwapVertIcon />
             <span class="truncate">
               {sorting.length === 1
-                ? labelFor(sorting[0].id)
+                ? labelFor(sorting[0]!.id)
                 : localization.sortsCount.replace('{n}', `${sorting.length}`)}
             </span>
             <icons.ExpandMoreIcon />

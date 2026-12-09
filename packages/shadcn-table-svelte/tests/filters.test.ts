@@ -147,7 +147,7 @@ describe('Svelte shadcn-table filter variants', () => {
 
   test('date applies a typed value on Enter and a picked day at once', async () => {
     render(FiltersDemo);
-    const target = people[3].startDate;
+    const target = people[3]!.startDate;
     const input = inputIn('Start date', 'Filter by Start date');
     typeInto(input, day(target));
     // A typed date waits for Enter or blur.
@@ -191,7 +191,7 @@ describe('Svelte shadcn-table filter variants', () => {
 
   test('datetime', async () => {
     render(FiltersDemo);
-    const target = people[5].lastLogin;
+    const target = people[5]!.lastLogin;
     typeInto(inputIn('Last login', 'Filter by Last login'), dayTime(target));
     await userEvent.keyboard('{Enter}');
     await expectTotal(count((p) => dayTime(p.lastLogin) === dayTime(target)));

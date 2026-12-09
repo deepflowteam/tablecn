@@ -128,7 +128,7 @@
   };
 
   const nextValue = <T,>(values: readonly T[], value: T): T =>
-    values[(values.indexOf(value) + 1) % values.length];
+    values[(values.indexOf(value) + 1) % values.length] ?? value;
 </script>
 
 <script lang="ts" generics="TData extends ST_RowData">

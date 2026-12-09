@@ -1,7 +1,4 @@
-<script lang="ts" generics="TData extends ST_RowData">
-  import { Checkbox } from '@/components/ui/checkbox';
-  import * as RadioGroup from '@/components/ui/radio-group';
-  import { cn } from '@/lib/utils';
+<script lang="ts" module>
   import {
     type CheckboxProps,
     type RadioProps,
@@ -9,6 +6,19 @@
     type ST_Row,
     type ST_RowData,
   } from '@/components/ui/shadcn-table/types';
+
+  export interface ST_SelectCheckboxProps<TData extends ST_RowData>
+    extends CheckboxProps {
+    row?: ST_Row<TData>;
+    staticRowIndex?: number;
+    table: ST_CoreTableInstance<TData>;
+  }
+</script>
+
+<script lang="ts" generics="TData extends ST_RowData">
+  import { Checkbox } from '@/components/ui/checkbox';
+  import * as RadioGroup from '@/components/ui/radio-group';
+  import { cn } from '@/lib/utils';
   import {
     getIsRowSelected,
     getST_RowSelectionHandler,
@@ -22,11 +32,7 @@
     staticRowIndex,
     table,
     ...rest
-  }: CheckboxProps & {
-    row?: ST_Row<TData>;
-    staticRowIndex?: number;
-    table: ST_CoreTableInstance<TData>;
-  } = $props();
+  }: ST_SelectCheckboxProps<TData> = $props();
 
   const options = $derived(table.options);
   const isSelectAll = $derived(!row);

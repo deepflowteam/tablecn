@@ -75,7 +75,7 @@ export const getCellPinning = <TData extends ST_RowData>({
   if (!header) return false;
   const sides = getLeafHeaders(header).map((leaf) => leaf.column.getIsPinned());
   return sides.length && sides.every((side) => side && side === sides[0])
-    ? sides[0]
+    ? sides[0]!
     : false;
 };
 

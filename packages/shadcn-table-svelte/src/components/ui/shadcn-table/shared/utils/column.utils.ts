@@ -141,7 +141,7 @@ export const reorderColumn = <TData extends ST_RowData>(
   newColumnOrder.splice(
     newColumnOrder.indexOf(targetColumn.id),
     0,
-    newColumnOrder.splice(newColumnOrder.indexOf(draggedColumn.id), 1)[0],
+    ...newColumnOrder.splice(newColumnOrder.indexOf(draggedColumn.id), 1),
   );
   return newColumnOrder;
 };

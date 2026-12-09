@@ -93,10 +93,11 @@
         }
       }}
       onValueCommit={(values: number[]) => {
-        if (values[0] <= min && values[1] >= max) {
+        const range = values as [number, number];
+        if (range[0] <= min && range[1] >= max) {
           column.setFilterValue(undefined);
         } else {
-          column.setFilterValue(values as [number, number]);
+          column.setFilterValue(range);
         }
       }}
       {...sliderProps as Record<string, unknown>}

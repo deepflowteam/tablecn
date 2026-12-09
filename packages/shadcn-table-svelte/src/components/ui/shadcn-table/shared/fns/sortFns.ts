@@ -17,11 +17,10 @@ import type { ST_Features } from '@/components/ui/shadcn-table/features/stFeatur
 const fuzzy = constructSortFn<ST_Features, ST_RowData>({
   sort: (_dataValueA, _dataValueB, rowA, rowB, columnId) => {
     let dir = 0;
-    if (rowA.columnFiltersMeta[columnId]) {
-      dir = compareItems(
-        rowA.columnFiltersMeta[columnId],
-        rowB.columnFiltersMeta[columnId],
-      );
+    const metaA = rowA.columnFiltersMeta[columnId];
+    const metaB = rowB.columnFiltersMeta[columnId];
+    if (metaA && metaB) {
+      dir = compareItems(metaA, metaB);
     }
     return dir === 0 ? sortFn_alphanumeric(rowA, rowB, columnId) : dir;
   },

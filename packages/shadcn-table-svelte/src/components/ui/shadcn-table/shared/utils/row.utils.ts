@@ -65,7 +65,7 @@ export const getST_Rows = <TData extends ST_RowData>(
         getPrePaginatedRowModel().flatRows.map((row, index) => [row.id, index]),
       );
       const position = (row: ST_Row<TData>) => positions.get(row.id) ?? -1;
-      const pageStart = position(rows[0]);
+      const pageStart = position(rows[0]!);
       keptPinnedRows.sort((a, b) => position(a) - position(b));
       rows = [
         ...keptPinnedRows.filter((row) => position(row) < pageStart),

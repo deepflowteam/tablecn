@@ -97,18 +97,19 @@ const previewShifts = (
   const center = boxes.filter((box) => !box.pinned);
   const from = center.findIndex((box) => box.id === draggingId);
   const to = center.findIndex((box) => box.id === targetId);
-  if (from < 0 || to < 0 || from === to) return shifts;
+  const [first] = center;
+  if (!first || from < 0 || to < 0 || from === to) return shifts;
   const preview = [...center];
-  preview.splice(to, 0, preview.splice(from, 1)[0]);
+  preview.splice(to, 0, ...preview.splice(from, 1));
   if (rtl) {
-    let right = center[0].left + center[0].width;
+    let right = first.left + first.width;
     for (const box of preview) {
       right -= box.width;
       shifts.set(box.id, right - box.left);
     }
     return shifts;
   }
-  let left = center[0].left;
+  let left = first.left;
   for (const box of preview) {
     shifts.set(box.id, left - box.left);
     left += box.width;

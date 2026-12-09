@@ -71,16 +71,19 @@ const getDateComparablePair = (
         rowValue.getMonth(),
         rowValue.getDate(),
       ).getTime(),
-      new Date(+date[1], +date[2] - 1, +date[3]).getTime(),
+      new Date(Number(date[1]), Number(date[2]) - 1, Number(date[3])).getTime(),
     ];
   }
   const time = TIME_OF_DAY_PATTERN.exec(value);
   if (time) {
     const withSeconds = time[3] !== undefined;
     const rowMinutes = rowValue.getHours() * 60 + rowValue.getMinutes();
-    const filterMinutes = +time[1] * 60 + +time[2];
+    const filterMinutes = Number(time[1]) * 60 + Number(time[2]);
     return withSeconds
-      ? [rowMinutes * 60 + rowValue.getSeconds(), filterMinutes * 60 + +time[3]]
+      ? [
+          rowMinutes * 60 + rowValue.getSeconds(),
+          filterMinutes * 60 + Number(time[3]),
+        ]
       : [rowMinutes, filterMinutes];
   }
   const dateTime = DATE_TIME_PATTERN.exec(value);
@@ -96,12 +99,12 @@ const getDateComparablePair = (
         withSeconds ? rowValue.getSeconds() : 0,
       ).getTime(),
       new Date(
-        +dateTime[1],
-        +dateTime[2] - 1,
-        +dateTime[3],
-        +dateTime[4],
-        +dateTime[5],
-        withSeconds ? +dateTime[6] : 0,
+        Number(dateTime[1]),
+        Number(dateTime[2]) - 1,
+        Number(dateTime[3]),
+        Number(dateTime[4]),
+        Number(dateTime[5]),
+        withSeconds ? Number(dateTime[6]) : 0,
       ).getTime(),
     ];
   }

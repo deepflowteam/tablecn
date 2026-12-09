@@ -89,9 +89,9 @@ only folder indexes (`"./components/*": "./src/lib/components/*/index.ts"`).
 An app of the workspace imports the table from its folder index, e.g.
 `@acme/ui/components/tablecn`.
 
-The source is checked under `strict`. A package tsconfig that also sets
-`noUncheckedIndexedAccess` or `declaration` makes svelte-check report errors
-in the installed files.
+The source is checked under `strict` with `noUncheckedIndexedAccess`,
+`declaration` and `declarationMap`, so a package tsconfig that sets them
+type-checks the installed files clean.
 
 ### App CSS
 

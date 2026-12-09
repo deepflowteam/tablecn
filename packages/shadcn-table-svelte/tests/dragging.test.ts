@@ -38,7 +38,7 @@ const fullNames = () =>
       .join(' '),
   );
 const fullName = (index: number) =>
-  `${people[index].firstName} ${people[index].lastName}`;
+  `${people[index]!.firstName} ${people[index]!.lastName}`;
 const grip = (element: Element) =>
   page.elementLocator(element).getByRole('button', { name: 'Move' });
 const centreOf = (element: Element) => {
@@ -96,7 +96,7 @@ describe('Svelte shadcn-table dragging', () => {
       .toEqual(['lastName', 'city', 'department', 'firstName', 'salary']);
     // The body cells follow the header.
     expect(
-      [...bodyRows()[0].querySelectorAll('td[data-flip-column]')].map((td) =>
+      [...bodyRows()[0]!.querySelectorAll('td[data-flip-column]')].map((td) =>
         td.getAttribute('data-flip-column'),
       ),
     ).toEqual(order().element().textContent!.split(','));
@@ -239,15 +239,15 @@ describe('Svelte shadcn-table dragging', () => {
     render(DraggingDemo, { variant: 'rows' });
     expect(fullNames().slice(0, 4)).toEqual([0, 1, 2, 3].map(fullName));
     await userEvent.dragAndDrop(
-      grip(bodyRows()[0]),
-      page.elementLocator(bodyRows()[2]),
+      grip(bodyRows()[0]!),
+      page.elementLocator(bodyRows()[2]!),
     );
     await expect
       .poll(() => fullNames().slice(0, 4))
       .toEqual([1, 2, 0, 3].map(fullName));
     // The dropped row slides to its place and flashes.
     expect(
-      bodyRows()[2].getAnimations({ subtree: true }).length,
+      bodyRows()[2]!.getAnimations({ subtree: true }).length,
     ).toBeGreaterThan(0);
     // The drag state is cleared: no row keeps the dashed outline.
     expect(
@@ -260,8 +260,8 @@ describe('Svelte shadcn-table dragging', () => {
   test('reorders a row by touch', async () => {
     render(DraggingDemo, { variant: 'rows' });
     await touchDrag(
-      bodyRows()[3].querySelector('[aria-label="Move"]')!,
-      bodyRows()[1],
+      bodyRows()[3]!.querySelector('[aria-label="Move"]')!,
+      bodyRows()[1]!,
     );
     await expect
       .poll(() => fullNames().slice(0, 4))
@@ -271,29 +271,29 @@ describe('Svelte shadcn-table dragging', () => {
   test('a pinned row sticks and the rows around it still reorder', async () => {
     render(DraggingDemo, { variant: 'rows' });
     await page
-      .elementLocator(bodyRows()[4])
+      .elementLocator(bodyRows()[4]!)
       .getByRole('button', { name: 'Pin' })
       .click();
     await expect
-      .poll(() => bodyRows()[4].hasAttribute('data-pinned'))
+      .poll(() => bodyRows()[4]!.hasAttribute('data-pinned'))
       .toBe(true);
-    expect(getComputedStyle(bodyRows()[4]).position).toBe('sticky');
+    expect(getComputedStyle(bodyRows()[4]!).position).toBe('sticky');
     await userEvent.dragAndDrop(
-      grip(bodyRows()[0]),
-      page.elementLocator(bodyRows()[1]),
+      grip(bodyRows()[0]!),
+      page.elementLocator(bodyRows()[1]!),
     );
     await expect
       .poll(() => fullNames().slice(0, 3))
       .toEqual([1, 0, 2].map(fullName));
     // The pinned row keeps its place and its pin; unpinning works after it.
     expect(fullNames()[4]).toBe(fullName(4));
-    expect(bodyRows()[4].hasAttribute('data-pinned')).toBe(true);
+    expect(bodyRows()[4]!.hasAttribute('data-pinned')).toBe(true);
     await page
-      .elementLocator(bodyRows()[4])
+      .elementLocator(bodyRows()[4]!)
       .getByRole('button', { name: 'Pin' })
       .click();
     await expect
-      .poll(() => bodyRows()[4].hasAttribute('data-pinned'))
+      .poll(() => bodyRows()[4]!.hasAttribute('data-pinned'))
       .toBe(false);
   });
 

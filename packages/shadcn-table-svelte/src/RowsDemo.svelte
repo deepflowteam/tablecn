@@ -40,7 +40,7 @@
     ...manager,
     subRows: people.slice(10 + index * 3, 13 + index * 3).map((report, i) => ({
       ...report,
-      subRows: i === 0 ? [people[40 + index]] : undefined,
+      subRows: i === 0 ? people.slice(40 + index, 41 + index) : undefined,
     })),
   }));
 
