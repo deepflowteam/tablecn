@@ -167,9 +167,11 @@ const isFile = (file) => fs.statSync(file, { throwIfNoEntry: false })?.isFile();
  * A local import as the full path of its installed file with `.ts` as `.js`,
  * the way the shadcn-svelte parts import: a `#lib` subpath import (SvelteKit
  * 3) resolves no extension and no folder index. A file of the item is reached
- * through the components alias at its target, any other through its alias.
+ * by a relative path from `from` (the importer's target), so it resolves
+ * whatever the components alias maps to (a package `exports` map may only
+ * expose folder indexes); any other file goes through its alias.
  */
-const installedImport = (specifier) => {
+const installedImport = (specifier, from) => {
   const match = PREFIXES.find(
     ({ prefix }) => specifier === prefix || specifier.startsWith(`${prefix}/`),
   );
@@ -185,9 +187,12 @@ const installedImport = (specifier) => {
         : null;
   if (suffix === null) throw new Error(`${specifier}: no file at ${file}`);
   const source = match.dir + rest + suffix;
-  return sourceOf(source)
-    ? `$COMPONENTS$/${targetOf(source)}`
-    : match.placeholder + rest + suffix;
+  if (!sourceOf(source)) return match.placeholder + rest + suffix;
+  const relative = path.posix.relative(
+    path.posix.dirname(from),
+    targetOf(source),
+  );
+  return relative.startsWith('.') ? relative : `./${relative}`;
 };
 
 /** Rewrites the local imports of the built item with `installedImport`. */
@@ -198,7 +203,7 @@ const rewriteImports = (outDir) => {
     entry.content = entry.content.replace(
       IMPORT,
       (_, keyword, quote, specifier) =>
-        `${keyword}${quote}${installedImport(specifier)}${quote}`,
+        `${keyword}${quote}${installedImport(specifier, entry.target)}${quote}`,
     );
     const left = entry.content.match(/['"]@\/[^'"]*['"]/);
     if (left) throw new Error(`${entry.target}: ${left[0]} is not rewritten`);
