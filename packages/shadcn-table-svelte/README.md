@@ -27,17 +27,51 @@ A Vite app without SvelteKit first gets the `$lib` alias of the
 Then add the table:
 
 ```sh
-npx shadcn-svelte@latest add https://raw.githubusercontent.com/deepflowteam/tablecn/master/packages/shadcn-table-svelte/r/shadcn-table.json
+npx shadcn-svelte@latest add https://raw.githubusercontent.com/deepflowteam/tablecn/master/packages/shadcn-table-svelte/r/tablecn.json
 ```
 
-It writes the table to `<ui alias>/shadcn-table/` and the date picker to
-`<components alias>/date-picker/`, adds the shadcn-svelte parts the two import
-and installs the npm packages (`@tanstack/svelte-table`,
-`@tanstack/svelte-store`, `@tanstack/svelte-virtual`,
+It writes the table to `<components alias>/tablecn/` and the date picker its
+date filters use to `<components alias>/tablecn/date-picker/`, adds the
+shadcn-svelte parts they import and installs the npm packages
+(`@tanstack/svelte-table`, `@tanstack/svelte-store`, `@tanstack/svelte-virtual`,
 `@tanstack/match-sorter-utils`, `highlight-words`, `@lucide/svelte`, `bits-ui`,
 `@internationalized/date`). The imports are rewritten to the aliases of
 `components.json`. For a fixed version, replace `master` in the URL with a
-commit SHA. The date picker alone is `.../r/date-picker.json`.
+commit SHA.
+
+### In a monorepo UI package
+
+A bun/pnpm workspace UI package such as `@acme/ui`, whose `components.json`
+aliases name the package itself (`components: @acme/ui/components`,
+`ui: @acme/ui/lib/components/ui`, `utils: @acme/ui/lib/utils`) and whose
+`exports` map `./components/*` and `./lib/*` into `src/lib/`, already holds
+most of the parts the table needs. `add` has no flag that keeps existing
+files: `-y` only skips the first confirmation, `-o` overwrites every part, and
+without `-o` it asks once for all parts and then once per part. Answering `n`
+to every question keeps the parts as they are and writes only the missing
+ones:
+
+```sh
+cd packages/ui
+bun x svelte-kit sync   # add reads the aliases through .svelte-kit/tsconfig.json
+yes n | bun x shadcn-svelte@latest add -y https://raw.githubusercontent.com/deepflowteam/tablecn/master/packages/shadcn-table-svelte/r/tablecn.json
+# pnpm: pnpm exec svelte-kit sync, then yes n | pnpm dlx shadcn-svelte@latest add -y <the same URL>
+```
+
+The CLI resolves the components alias through the paths `svelte-kit sync`
+writes from `kit.alias`. When only a catch-all `'@acme/ui/*': './src/*'`
+matches the bare alias, the table lands in `src/components/tablecn/`; move
+that folder to `src/lib/components/tablecn/`, where the `./components/*` export
+points (a package that moves `src/components` after every `add` does this
+already). The files import each other through
+`@acme/ui/components/tablecn/...` and the parts through
+`@acme/ui/lib/components/ui/...`, so the move breaks nothing.
+An app of the workspace imports the table from
+`@acme/ui/components/tablecn/index.js`.
+
+The source is checked under `strict`. A package tsconfig that also sets
+`noUncheckedIndexedAccess` or `declaration` makes svelte-check report errors
+in the installed files.
 
 ### App CSS
 
@@ -56,7 +90,7 @@ layer beside Tailwind, or the parts lose their state variants (`data-checked`,
 ## Usage
 
 Import the table by the full path of its index, as the shadcn-svelte parts do:
-`$lib/components/ui/shadcn-table/index.js`, or `#lib/...` in a SvelteKit 3 app,
+`$lib/components/tablecn/index.js`, or `#lib/...` in a SvelteKit 3 app,
 which reaches `src/lib` through the `imports` of `package.json` and resolves no
 folder or extension.
 
@@ -66,7 +100,7 @@ folder or extension.
     createShadcnTable,
     ShadcnTable,
     type ST_ColumnDef,
-  } from '$lib/components/ui/shadcn-table/index.js';
+  } from '$lib/components/tablecn/index.js';
 
   type Person = { city: string; firstName: string };
 
@@ -226,8 +260,8 @@ table's own `icons` option. A nested provider merges over its parent.
 
 - The date, datetime and time variants use `src/components/date-picker`, a
   picker over the browser's own inputs. Date and datetime, single or a range,
-  add a calendar popup; time has the inputs only. The `date-picker` registry
-  item, installed with the table.
+  add a calendar popup; time has the inputs only. It installs with the table,
+  in `tablecn/date-picker/`.
 - A typed date applies on Enter, on blur or when the popup closes, not on
   every keystroke: a date input holds a valid value after each digit.
 - The autocomplete variant is a bits-ui combobox. The typed text filters
@@ -295,16 +329,18 @@ refreshes a part.
 
 ## The registry
 
-`scripts/registry.mjs` writes `registry.json` from the tree: the
-`shadcn-table` item is every file below `src/components/ui/shadcn-table/`, the
-`date-picker` item every file below `src/components/date-picker/`, so a new
-file needs no edit there. The dependencies come from the imports: an npm
-package at the spec of `package.json`, a part by its name, the date picker as
-`local:date-picker`, which the CLI resolves next to the table's URL (localhost
-in the install test, GitHub for users). `shadcn-svelte registry build` then
+`scripts/registry.mjs` writes `registry.json` from the tree: one
+`registry:component` item, `tablecn`, of every file below
+`src/components/ui/shadcn-table/` (installed to `tablecn/`) and
+`src/components/date-picker/` (installed to `tablecn/date-picker/`), so a new
+file needs no edit there. The source folders keep their names for
+`sync-core`. The dependencies come from the imports: an npm package at the
+spec of `package.json`, a part by its name. `shadcn-svelte registry build` then
 writes `r/`, and the script rewrites each local import in `r/` (never in the
-source) to the full path of its file with `.js` for `.ts`, as the parts import,
-because a SvelteKit 3 `#lib` import resolves no folder or extension.
+source): a file of the item to its installed path below the components alias,
+any other to its alias, both as the full path of the file with `.js` for `.ts`,
+as the parts import, because a SvelteKit 3 `#lib` import resolves no folder or
+extension.
 
 A change to the table or the date picker is committed with its
 `registry:build` output; `registry:check` fails otherwise.

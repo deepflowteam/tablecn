@@ -1,10 +1,11 @@
 [
 	{
-		"name": "shadcn-table",
-		"title": "Shadcn Table (Svelte)",
-		"type": "registry:ui",
-		"description": "A fully featured data table on TanStack Table and shadcn-svelte, ported from material-react-table. Lucide icons.",
+		"name": "tablecn",
+		"title": "tablecn (Svelte)",
+		"type": "registry:component",
+		"description": "A fully featured data table on TanStack Table and shadcn-svelte, ported from material-react-table, with the date picker its date filters use. Lucide icons.",
 		"dependencies": [
+			"@internationalized/date@^3.12.0",
 			"@lucide/svelte@^1.89.0",
 			"@tanstack/match-sorter-utils@8.19.4",
 			"@tanstack/svelte-store@0.12.4",
@@ -18,6 +19,7 @@
 			"alert",
 			"badge",
 			"button",
+			"calendar",
 			"checkbox",
 			"collapsible",
 			"command",
@@ -27,12 +29,12 @@
 			"input",
 			"input-group",
 			"label",
-			"local:date-picker",
 			"native-select",
 			"pagination",
 			"popover",
 			"progress",
 			"radio-group",
+			"range-calendar",
 			"select",
 			"separator",
 			"skeleton",
@@ -41,25 +43,6 @@
 			"switch",
 			"tooltip"
 		],
-		"relativeUrl": "shadcn-table.json"
-	},
-	{
-		"name": "date-picker",
-		"title": "Date picker",
-		"type": "registry:component",
-		"description": "A date, datetime and time picker over the browser inputs, with a calendar popup for dates and ranges. The table date filters use it.",
-		"dependencies": [
-			"@internationalized/date@^3.12.0",
-			"@lucide/svelte@^1.89.0"
-		],
-		"devDependencies": [],
-		"registryDependencies": [
-			"button",
-			"calendar",
-			"input-group",
-			"popover",
-			"range-calendar"
-		],
-		"relativeUrl": "date-picker.json"
+		"relativeUrl": "tablecn.json"
 	}
 ]

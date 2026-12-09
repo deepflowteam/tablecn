@@ -6,12 +6,13 @@
  * committed `registry.json` or `r/` differ from it. `--out <dir>` builds into
  * `<dir>` instead of the package (the install test serves that copy).
  *
- * Every file below an item's folder is in the item, so a new file is picked
- * up without an edit here. The npm `dependencies` and the
- * `registryDependencies` come from the imports of the item's files: a
- * package at the spec of this package.json, a shadcn-svelte part by its name,
- * another item of this registry as `local:<name>`, which the CLI resolves
- * next to the item that names it.
+ * One item, `tablecn`: every file below the table folder and the date picker
+ * folder, so a new file is picked up without an edit here. It installs under
+ * the components alias, the table in `tablecn/` and the date picker in
+ * `tablecn/date-picker/`; the source folders keep their names, which the core
+ * sync depends on. The npm `dependencies` and the `registryDependencies` come
+ * from the imports of the item's files: a package at the spec of this
+ * package.json, a shadcn-svelte part by its name.
  */
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
@@ -23,34 +24,25 @@ const CLI = path.join(PKG, 'node_modules/.bin/shadcn-svelte');
 const pkg = JSON.parse(fs.readFileSync(path.join(PKG, 'package.json'), 'utf8'));
 
 /**
- * `root` is the folder the install type resolves to (`registry:ui` the ui
- * alias, `registry:component` the components alias); a file's target is its
- * path below it.
+ * `registry:component` installs below the components alias; each source
+ * folder lands at its `target` below it.
  */
-const ITEMS = [
-  {
-    name: 'shadcn-table',
-    type: 'registry:ui',
-    root: 'src/components/ui',
-    dir: 'src/components/ui/shadcn-table',
-    title: 'Shadcn Table (Svelte)',
-    description:
-      'A fully featured data table on TanStack Table and shadcn-svelte, ported from material-react-table. Lucide icons.',
-  },
-  {
-    name: 'date-picker',
-    type: 'registry:component',
-    root: 'src/components',
-    dir: 'src/components/date-picker',
-    title: 'Date picker',
-    description:
-      'A date, datetime and time picker over the browser inputs, with a calendar popup for dates and ranges. The table date filters use it.',
-  },
-];
+const ITEM = {
+  name: 'tablecn',
+  type: 'registry:component',
+  title: 'tablecn (Svelte)',
+  description:
+    'A fully featured data table on TanStack Table and shadcn-svelte, ported from material-react-table, with the date picker its date filters use. Lucide icons.',
+  sources: [
+    { dir: 'src/components/ui/shadcn-table', target: 'tablecn' },
+    { dir: 'src/components/date-picker', target: 'tablecn/date-picker' },
+  ],
+};
 
-// The CLI replaces the components alias before the ui alias, which would turn
-// `@/components/ui/<part>` into `$COMPONENTS$/ui/<part>`; the components alias
-// is left to `fullySpecified`.
+// `registry build` replaces the components alias before the ui alias, which
+// would turn `@/components/ui/<part>` into `$COMPONENTS$/ui/<part>`; the
+// components alias is left to `installedImport`. On `add` the CLI replaces
+// each placeholder on its own, so `$COMPONENTS$` and `$UI$` do not interact.
 const ALIASES = {
   ui: '@/components/ui',
   utils: '@/lib/utils',
@@ -74,6 +66,16 @@ const PREFIXES = [
     dir: 'src/components',
   },
 ];
+
+/** The source folder of the item that holds `file` (relative to PKG). */
+const sourceOf = (file) =>
+  ITEM.sources.find(({ dir }) => file === dir || file.startsWith(`${dir}/`));
+
+/** Where `file` of a source folder lands, below the components alias. */
+const targetOf = (file) => {
+  const { dir, target } = sourceOf(file);
+  return target + file.slice(dir.length);
+};
 
 /** Files below `dir`, `/`-joined and relative to PKG, sorted. */
 const walk = (dir) =>
@@ -99,8 +101,8 @@ const packageName = (specifier) =>
     .slice(0, specifier.startsWith('@') ? 2 : 1)
     .join('/');
 
-/** The dependencies of one item, from the imports of its files. */
-const dependenciesOf = (item, files) => {
+/** The dependencies of the item, from the imports of its files. */
+const dependenciesOf = (files) => {
   const npm = new Set();
   const registry = new Set();
   const problems = [];
@@ -114,17 +116,11 @@ const dependenciesOf = (item, files) => {
       if (spec === ALIASES.utils) continue;
       if (spec.startsWith('@/')) {
         const local = spec.slice(2);
-        const target = ITEMS.find((other) =>
-          `src/${local}/`.startsWith(`${other.dir}/`),
-        );
-        if (target === item) continue;
-        if (target) {
-          registry.add(`local:${target.name}`);
-          continue;
-        }
+        if (sourceOf(`src/${local}`)) continue;
         const part = local.match(/^components\/ui\/([^/]+)$/)?.[1];
         if (part) registry.add(part);
-        else problems.push(`${file}: ${spec} is in no item and no part`);
+        else
+          problems.push(`${file}: ${spec} is neither in the item nor a part`);
         continue;
       }
       const name = packageName(spec);
@@ -141,37 +137,39 @@ const dependenciesOf = (item, files) => {
   };
 };
 
+const itemFiles = () => ITEM.sources.flatMap(({ dir }) => walk(dir));
+
 const registryJson = () => ({
   $schema: 'https://shadcn-svelte.com/schema/registry.json',
   name: 'shadcn-table-svelte',
   homepage: 'https://github.com/deepflowteam/tablecn',
   aliases: ALIASES,
-  items: ITEMS.map((item) => {
-    const files = walk(item.dir);
-    return {
-      name: item.name,
-      type: item.type,
-      title: item.title,
-      description: item.description,
-      ...dependenciesOf(item, files),
+  items: [
+    {
+      name: ITEM.name,
+      type: ITEM.type,
+      title: ITEM.title,
+      description: ITEM.description,
+      ...dependenciesOf(itemFiles()),
       devDependencies: [],
-      files: files.map((file) => ({
+      files: itemFiles().map((file) => ({
         path: file,
-        type: item.type,
-        target: path.posix.relative(item.root, file),
+        type: ITEM.type,
+        target: targetOf(file),
       })),
-    };
-  }),
+    },
+  ],
 });
 
 const isFile = (file) => fs.statSync(file, { throwIfNoEntry: false })?.isFile();
 
 /**
- * A local import as the full path of its file with `.ts` as `.js`, the way the
- * shadcn-svelte parts import: a `#lib` subpath import (SvelteKit 3) resolves
- * no extension and no folder index.
+ * A local import as the full path of its installed file with `.ts` as `.js`,
+ * the way the shadcn-svelte parts import: a `#lib` subpath import (SvelteKit
+ * 3) resolves no extension and no folder index. A file of the item is reached
+ * through the components alias at its target, any other through its alias.
  */
-const fullySpecified = (specifier) => {
+const installedImport = (specifier) => {
   const match = PREFIXES.find(
     ({ prefix }) => specifier === prefix || specifier.startsWith(`${prefix}/`),
   );
@@ -186,25 +184,26 @@ const fullySpecified = (specifier) => {
         ? '/index.js'
         : null;
   if (suffix === null) throw new Error(`${specifier}: no file at ${file}`);
-  return match.placeholder + rest + suffix;
+  const source = match.dir + rest + suffix;
+  return sourceOf(source)
+    ? `$COMPONENTS$/${targetOf(source)}`
+    : match.placeholder + rest + suffix;
 };
 
-/** Rewrites the local imports of the built items with `fullySpecified`. */
+/** Rewrites the local imports of the built item with `installedImport`. */
 const rewriteImports = (outDir) => {
-  for (const { name } of ITEMS) {
-    const file = path.join(outDir, `${name}.json`);
-    const json = JSON.parse(fs.readFileSync(file, 'utf8'));
-    for (const entry of json.files) {
-      entry.content = entry.content.replace(
-        IMPORT,
-        (_, keyword, quote, specifier) =>
-          `${keyword}${quote}${fullySpecified(specifier)}${quote}`,
-      );
-      const left = entry.content.match(/['"]@\/[^'"]*['"]/);
-      if (left) throw new Error(`${entry.target}: ${left[0]} is not rewritten`);
-    }
-    fs.writeFileSync(file, JSON.stringify(json, null, '\t'), 'utf8');
+  const file = path.join(outDir, `${ITEM.name}.json`);
+  const json = JSON.parse(fs.readFileSync(file, 'utf8'));
+  for (const entry of json.files) {
+    entry.content = entry.content.replace(
+      IMPORT,
+      (_, keyword, quote, specifier) =>
+        `${keyword}${quote}${installedImport(specifier)}${quote}`,
+    );
+    const left = entry.content.match(/['"]@\/[^'"]*['"]/);
+    if (left) throw new Error(`${entry.target}: ${left[0]} is not rewritten`);
   }
+  fs.writeFileSync(file, JSON.stringify(json, null, '\t'), 'utf8');
 };
 
 /** Writes `<dir>/registry.json` and `<dir>/r/`. */
