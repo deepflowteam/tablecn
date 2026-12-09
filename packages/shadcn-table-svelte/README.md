@@ -100,16 +100,16 @@ folder or extension.
 | Area       | Features                                                                                                                                                                                                                                                                                 |
 | ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Layout     | top and bottom toolbars, table head and footer, sticky header and footer, semantic and grid layout, full screen, density, grid lines, striped rows, wrap text, caption, loading overlay, progress bars, skeleton rows, scroll buttons                                                    |
-| Columns    | sorting and multi sort, sort popover, column actions menu, show and hide, pinning, resizing, ordering by drag, grouping by a drop on the toolbar drop zone, column icons, footers                                                                                                        |
+| Columns    | sorting and multi sort, sort popover, column actions menu, show and hide, pinning, resizing, ordering by drag, grouping by a drop on the toolbar drop zone, column icons, footers, column virtualization                                                                                |
 | Filters    | global filter with ranked results, column filters in `subheader`, `popover` and `chips` mode, filter modes, variants text, select, multi-select, autocomplete, range, range-slider, checkbox, date, datetime, time and their ranges, faceted values, match highlighting                  |
 | Rows       | selection (checkbox, radio, select all, Shift range), numbers, expanding, sub rows, detail panel, grouping and aggregation, pinning (sticky, top, bottom, by selection), row actions, cell actions, click to copy, overflow tooltip, ordering and dragging by handle, row virtualization |
 | Editing    | `cell`, `row`, `table`, `modal` and `custom` edit display modes, creating a row in `row` and `modal` mode, validation errors                                                                                                                                                             |
 | Pagination | `pages`, `compact` and `custom` display, rows per page, top and bottom position                                                                                                                                                                                                          |
 | View       | view settings menu with pins, stored view (`persistViewSettings`), `resetST_View`                                                                                                                                                                                                        |
-| Other      | 39 locales, replaceable icons, keyboard shortcuts on cells, touch drag for every drag handle, reduced motion                                                                                                                                                                             |
+| Other      | 39 locales, replaceable icons (per table or under `ST_DefaultsProvider`), keyboard shortcuts on cells, touch drag for every drag handle, reduced motion                                                                                                                                  |
 
-Not ported: column virtualization (`enableColumnVirtualization`), the
-`ST_DefaultsProvider` icon defaults and `createSTTableHook`.
+Not needed: `createSTTableHook`. `createShadcnTable` merges the call's own
+`filterFns`, `sortFns` and `aggregationFns` over the built-in ones itself.
 
 ## Differences from the React API
 
@@ -193,6 +193,34 @@ the table from the context.
 | `useST_ViewPersistence`, `useST_Effects`, `useST_FullScreenContainer`            | built into `createShadcnTable` and `ST_TableLayout`                                        |
 | `useST_ColumnFlip`, `useST_DragAutoScroll`, `useST_RowFlip`, `useST_TouchDrag`   | same names, called during component init                                                   |
 | `useST_MediaQuery`, `useST_ComposedRef`, `useST_MenuAnchor`, `useST_PopupResize` | not needed: `MediaQuery` from `svelte/reactivity`, attachments, the bits-ui `customAnchor` |
+| `useST_ColumnVirtualizer(table)`                                                 | `useST_ColumnVirtualizer(table, getScrollElement)`, see below                              |
+| `<ST_DefaultsProvider>`, `useST_Defaults()`                                      | `<ST_DefaultsProvider>`, `getST_Defaults()`                                                |
+
+### Virtualization
+
+`enableRowVirtualization` and `enableColumnVirtualization` are read once, when
+the table mounts, as in React. `ST_Table` calls `useST_ColumnVirtualizer` with
+a getter for the scroll box, since a child's effects run before the parent's
+`bind:this` lands. It returns `{ current }`: the virtualizer, with
+`virtualColumns`, `virtualPaddingLeft` and `virtualPaddingRight`, reactive
+when read in a template or a `$derived`, and `undefined` without column
+virtualization. `columnVirtualizerInstanceRef` and `columnVirtualizerOptions`
+work as in React.
+
+### Defaults provider
+
+`ST_DefaultsProvider` sets defaults for every table created below it. A table
+finds the provider when `createShadcnTable` runs, so the provider sits in a
+parent component; later changes of its props reach the table:
+
+```svelte
+<ST_DefaultsProvider icons={{ SearchIcon: Telescope }}>
+  <PeopleTable />
+</ST_DefaultsProvider>
+```
+
+The icons merge as in React: `ST_Default_Icons`, then the provider's, then the
+table's own `icons` option. A nested provider merges over its parent.
 
 ### Filters
 
