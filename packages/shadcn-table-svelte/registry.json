@@ -448,6 +448,16 @@
           "target": "shadcn-table/components/toolbar/ST_ViewSettingsItems.svelte"
         },
         {
+          "path": "src/components/ui/shadcn-table/context/ST_DefaultsContext.ts",
+          "type": "registry:ui",
+          "target": "shadcn-table/context/ST_DefaultsContext.ts"
+        },
+        {
+          "path": "src/components/ui/shadcn-table/context/ST_DefaultsProvider.svelte",
+          "type": "registry:ui",
+          "target": "shadcn-table/context/ST_DefaultsProvider.svelte"
+        },
+        {
           "path": "src/components/ui/shadcn-table/context/ST_TableContext.ts",
           "type": "registry:ui",
           "target": "shadcn-table/context/ST_TableContext.ts"
@@ -606,6 +616,11 @@
           "path": "src/components/ui/shadcn-table/hooks/useST_ColumnFlip.svelte.ts",
           "type": "registry:ui",
           "target": "shadcn-table/hooks/useST_ColumnFlip.svelte.ts"
+        },
+        {
+          "path": "src/components/ui/shadcn-table/hooks/useST_ColumnVirtualizer.svelte.ts",
+          "type": "registry:ui",
+          "target": "shadcn-table/hooks/useST_ColumnVirtualizer.svelte.ts"
         },
         {
           "path": "src/components/ui/shadcn-table/hooks/useST_DebouncedCallback.ts",
