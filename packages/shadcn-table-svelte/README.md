@@ -4,10 +4,61 @@ The table of `packages/shadcn-table` for Svelte 5, on shadcn-svelte (bits-ui),
 `@tanstack/svelte-table` 9 and `@tanstack/svelte-virtual`. It follows the radix
 tree: the same options, state, defaults, localization keys and icons.
 
-The package is private. It is not part of the registry, the docs app,
-Storybook, the turbo tasks or `pnpm test`.
+It installs with the shadcn-svelte CLI from the registry in `r/`, served by
+GitHub from this fork's `master`. The package is not published to npm (it stays
+`private`) and is not part of the docs app, Storybook or the turbo tasks.
+
+## Install
+
+The app needs Svelte 5, TypeScript and Tailwind CSS 4, initialized for
+shadcn-svelte:
+
+```sh
+npx sv create my-app    # SvelteKit: pick TypeScript and the tailwindcss add-on
+cd my-app
+npx shadcn-svelte@latest init
+```
+
+A Vite app without SvelteKit first gets the `$lib` alias of the
+[shadcn-svelte Vite guide](https://shadcn-svelte.com/docs/installation/vite)
+(`paths` in `tsconfig.json` and `tsconfig.app.json`, `resolve.alias` in
+`vite.config.ts`).
+
+Then add the table:
+
+```sh
+npx shadcn-svelte@latest add https://raw.githubusercontent.com/deepflowteam/tablecn/master/packages/shadcn-table-svelte/r/shadcn-table.json
+```
+
+It writes the table to `<ui alias>/shadcn-table/` and the date picker to
+`<components alias>/date-picker/`, adds the shadcn-svelte parts the two import
+and installs the npm packages (`@tanstack/svelte-table`,
+`@tanstack/svelte-store`, `@tanstack/svelte-virtual`,
+`@tanstack/match-sorter-utils`, `highlight-words`, `@lucide/svelte`, `bits-ui`,
+`@internationalized/date`). The imports are rewritten to the aliases of
+`components.json`. For a fixed version, replace `master` in the URL with a
+commit SHA. The date picker alone is `.../r/date-picker.json`.
+
+### App CSS
+
+`init` writes the stylesheet. An app set up before needs the shadcn-svelte
+layer beside Tailwind, or the parts lose their state variants (`data-checked`,
+`data-open` and the like):
+
+```css
+@import 'tailwindcss';
+@import 'tw-animate-css';
+@import 'shadcn-svelte/tailwind.css';
+```
+
+`src/app.css` is the full example, with the theme tokens the parts read.
 
 ## Usage
+
+Import the table by the full path of its index, as the shadcn-svelte parts do:
+`$lib/components/ui/shadcn-table/index.js`, or `#lib/...` in a SvelteKit 3 app,
+which reaches `src/lib` through the `imports` of `package.json` and resolves no
+folder or extension.
 
 ```svelte
 <script lang="ts">
@@ -15,7 +66,7 @@ Storybook, the turbo tasks or `pnpm test`.
     createShadcnTable,
     ShadcnTable,
     type ST_ColumnDef,
-  } from '@/components/ui/shadcn-table';
+  } from '$lib/components/ui/shadcn-table/index.js';
 
   type Person = { city: string; firstName: string };
 
@@ -43,19 +94,6 @@ Storybook, the turbo tasks or `pnpm test`.
 - State is read from `table.atoms.<slice>.get()`, which is reactive in a
   template, a `$derived` and an `$effect`.
 - `getSTContext()` returns the table of the nearest `ShadcnTable`.
-
-### App CSS
-
-The app stylesheet needs the shadcn-svelte layer beside Tailwind, or the parts
-lose their state variants (`data-checked`, `data-open` and the like):
-
-```css
-@import 'tailwindcss';
-@import 'tw-animate-css';
-@import 'shadcn-svelte/tailwind.css';
-```
-
-`src/app.css` is the full example, with the theme tokens the parts read.
 
 ## Features
 
@@ -160,8 +198,8 @@ the table from the context.
 
 - The date, datetime and time variants use `src/components/date-picker`, a
   picker over the browser's own inputs. Date and datetime, single or a range,
-  add a calendar popup; time has the inputs only. Copy the folder with the
-  table.
+  add a calendar popup; time has the inputs only. The `date-picker` registry
+  item, installed with the table.
 - A typed date applies on Enter, on blur or when the popup closes, not on
   every keystroke: a date input holds a valid value after each digit.
 - The autocomplete variant is a bits-ui combobox. The typed text filters
@@ -221,10 +259,27 @@ src/components/ui/shadcn-table/  the table, same layout as the radix tree
   components/ hooks/ context/    the Svelte side, one file per React file
 src/*.svelte                     the demo page
 tests/                           browser tests (vitest, Chromium)
+registry.json r/                 the registry, generated (scripts/registry.mjs), committed
 ```
 
 `pnpm --filter shadcn-table-svelte exec shadcn-svelte add <part>` adds or
 refreshes a part.
+
+## The registry
+
+`scripts/registry.mjs` writes `registry.json` from the tree: the
+`shadcn-table` item is every file below `src/components/ui/shadcn-table/`, the
+`date-picker` item every file below `src/components/date-picker/`, so a new
+file needs no edit there. The dependencies come from the imports: an npm
+package at the spec of `package.json`, a part by its name, the date picker as
+`local:date-picker`, which the CLI resolves next to the table's URL (localhost
+in the install test, GitHub for users). `shadcn-svelte registry build` then
+writes `r/`, and the script rewrites each local import in `r/` (never in the
+source) to the full path of its file with `.js` for `.ts`, as the parts import,
+because a SvelteKit 3 `#lib` import resolves no folder or extension.
+
+A change to the table or the date picker is committed with its
+`registry:build` output; `registry:check` fails otherwise.
 
 ## The core copy
 
@@ -243,7 +298,18 @@ A hand-adapted file radix changed is reported with the diff to merge; run
 ## Commands
 
 ```sh
-pnpm --filter shadcn-table-svelte demo    # demo page on http://localhost:5340
-pnpm --filter shadcn-table-svelte check   # svelte-check, warnings fail
-pnpm --filter shadcn-table-svelte test    # browser tests
+pnpm --filter shadcn-table-svelte demo            # demo page on http://localhost:5340
+pnpm --filter shadcn-table-svelte check           # svelte-check, warnings fail
+pnpm --filter shadcn-table-svelte test            # browser tests
+pnpm --filter shadcn-table-svelte registry:build  # registry.json and r/ from the tree
+pnpm --filter shadcn-table-svelte registry:check  # exit 1 when registry.json or r/ is stale
+pnpm --filter shadcn-table-svelte install-e2e     # install into new apps, see below
+pnpm test svelte                                  # check, test and registry:check
 ```
+
+`install-e2e [sveltekit|vite] [--keep]` builds the registry into a temp folder,
+serves it on a local port and, for a new SvelteKit app (`sv create`) and a new
+Vite app (`create-vite`, `$lib` alias), both in the OS temp folder, runs
+`shadcn-svelte init`, `add` of the table, a page with three rows,
+`svelte-check` and `vite build`; the SvelteKit page must also render the rows
+on the server. It needs the network (npm, the shadcn-svelte registry).
