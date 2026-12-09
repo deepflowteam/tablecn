@@ -39,35 +39,55 @@ shadcn-svelte parts they import and installs the npm packages
 `components.json`. For a fixed version, replace `master` in the URL with a
 commit SHA.
 
-### In a monorepo UI package
+### Install and update with the sync script
 
-A bun/pnpm workspace UI package such as `@acme/ui`, whose `components.json`
-aliases name the package itself (`components: @acme/ui/components`,
-`ui: @acme/ui/lib/components/ui`, `utils: @acme/ui/lib/utils`) and whose
-`exports` map `./components/*` and `./lib/*` into `src/lib/`, already holds
-most of the parts the table needs. `add` has no flag that keeps existing
-files: `-y` only skips the first confirmation, `-o` overwrites every part, and
-without `-o` it asks once for all parts and then once per part. Answering `n`
-to every question keeps the parts as they are and writes only the missing
-ones:
+`add` cannot update cleanly: it keeps files removed upstream, and with `-o` it
+overwrites your shadcn-svelte parts too. `scripts/tablecn-sync.mjs` installs
+and updates without either problem. Copy it into the project once and run it
+from the folder that holds `components.json` (the app, or the UI package of a
+workspace):
 
 ```sh
-cd packages/ui
-bun x svelte-kit sync   # add reads the aliases through .svelte-kit/tsconfig.json
-yes n | bun x shadcn-svelte@latest add -y https://raw.githubusercontent.com/deepflowteam/tablecn/master/packages/shadcn-table-svelte/r/tablecn.json
-# pnpm: pnpm exec svelte-kit sync, then yes n | pnpm dlx shadcn-svelte@latest add -y <the same URL>
+mkdir -p scripts
+curl -fsSL https://raw.githubusercontent.com/deepflowteam/tablecn/master/packages/shadcn-table-svelte/scripts/tablecn-sync.mjs -o scripts/tablecn.mjs
+node scripts/tablecn.mjs          # latest master; or bun scripts/tablecn.mjs
+node scripts/tablecn.mjs <ref>    # a branch, tag or commit
 ```
 
-The CLI resolves the components alias through the paths `svelte-kit sync`
-writes from `kit.alias`. When only a catch-all `'@acme/ui/*': './src/*'`
-matches the bare alias, the table lands in `src/components/tablecn/`; move
-that folder to `src/lib/components/tablecn/`, where the `./components/*` export
-points (a package that moves `src/components` after every `add` does this
-already). The files import each other through
-`@acme/ui/components/tablecn/...` and the parts through
-`@acme/ui/lib/components/ui/...`, so the move breaks nothing.
-An app of the workspace imports the table from
-`@acme/ui/components/tablecn/index.js`.
+Add it to `package.json` to run it like the other update scripts:
+
+```json
+"update:tablecn": "node scripts/tablecn.mjs"
+```
+
+In a workspace, the root gets `"update:tablecn": "bun --filter @acme/ui update:tablecn"`
+(pnpm: `pnpm --filter @acme/ui update:tablecn`).
+
+The script:
+
+- deletes `<components alias>/tablecn/` and writes it again, so nothing
+  removed upstream lingers; keep your own extensions outside that folder,
+- writes the installed commit to `tablecn/.version`,
+- turns the registry placeholders into the aliases of `components.json`; it
+  finds the folder of the components alias through `$lib`, the `imports` map
+  of package.json (`#lib/*`, SvelteKit 3) or, for a self reference such as
+  `@acme/ui/components`, the `exports` map; `--dir <folder>` overrides it,
+- adds only the shadcn-svelte parts you do not have and only the npm packages
+  missing from package.json, with the package manager of the nearest
+  lockfile,
+- adds `@source "<path>/tablecn/**/*.ts";` to the stylesheet of
+  `components.json` once (see App CSS).
+
+### In a monorepo UI package
+
+A workspace UI package such as `@acme/ui`, whose `components.json` aliases name
+the package itself (`components: @acme/ui/components`, `ui:
+@acme/ui/lib/components/ui`, `utils: @acme/ui/lib/utils`), installs the same
+way with the sync script, run in `packages/ui`. The files of the table import
+each other by relative path, so any `exports` map works, also one that exposes
+only folder indexes (`"./components/*": "./src/lib/components/*/index.ts"`).
+An app of the workspace imports the table from its folder index, e.g.
+`@acme/ui/components/tablecn`.
 
 The source is checked under `strict`. A package tsconfig that also sets
 `noUncheckedIndexedAccess` or `declaration` makes svelte-check report errors
