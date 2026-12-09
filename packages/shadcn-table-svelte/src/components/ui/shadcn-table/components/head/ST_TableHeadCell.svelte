@@ -1,4 +1,5 @@
 <script lang="ts" generics="TData extends ST_RowData">
+  import { untrack } from 'svelte';
   import { cn } from '@/lib/utils';
   import ST_Render from '@/components/ui/shadcn-table/components/ST_Render.svelte';
   import ST_TableHeadCellFilterContainer from '@/components/ui/shadcn-table/components/head/ST_TableHeadCellFilterContainer.svelte';
@@ -33,10 +34,13 @@
 
   let {
     header,
+    measureElement,
     staticColumnIndex,
     ...rest
   }: TableCellProps & {
     header: ST_Header<TData>;
+    /** The column virtualizer's, which reads the width of the cell. */
+    measureElement?: (node: HTMLTableCellElement | null | undefined) => void;
     staticColumnIndex?: number;
   } = $props();
 
@@ -207,6 +211,15 @@
       if (refs[id] === node) delete refs[id];
     };
   };
+
+  // Measured on mount and again when the column moves: the virtualizer keeps
+  // the sizes by index, and its ResizeObserver follows size changes only. The
+  // function is read untracked, as the virtualizer it comes from changes on
+  // every scroll.
+  const attachMeasure = (node: HTMLTableCellElement) => {
+    void staticColumnIndex;
+    if (columnDefType !== 'group') untrack(() => measureElement)?.(node);
+  };
 </script>
 
 <th
@@ -227,6 +240,7 @@
   tabindex={options.enableKeyboardShortcuts ? 0 : undefined}
   {...tableCellProps}
   {@attach attachCell}
+  {@attach attachMeasure}
   class={cn(
     'group/th overflow-visible border-b p-0 align-middle text-sm font-medium text-muted-foreground',
     !(showSubheaderFilter && showColumnFilters) && 'h-10',

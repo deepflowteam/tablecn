@@ -2,6 +2,7 @@
   import { cn } from '@/lib/utils';
   import * as RadioGroup from '@/components/ui/radio-group';
   import { attachRef } from '@/components/ui/shadcn-table/hooks/attachRef';
+  import { useST_ColumnVirtualizer } from '@/components/ui/shadcn-table/hooks/useST_ColumnVirtualizer.svelte';
   import ST_Render from '@/components/ui/shadcn-table/components/ST_Render.svelte';
   import ST_TableBody from '@/components/ui/shadcn-table/components/body/ST_TableBody.svelte';
   import ST_TableFooter from '@/components/ui/shadcn-table/components/footer/ST_TableFooter.svelte';
@@ -22,7 +23,7 @@
     table,
     ...rest
   }: TableProps & {
-    /** The scroll box, for the row virtualizer. */
+    /** The scroll box, for the row and column virtualizers. */
     scrollElement: HTMLDivElement | null;
     table: ST_TableInstance<TData>;
   } = $props();
@@ -49,6 +50,10 @@
     return sizes;
   });
 
+  // The table instance is fixed for the component's life.
+  // svelte-ignore state_referenced_locally
+  const columnVirtualizer = useST_ColumnVirtualizer(table, () => scrollElement);
+
   const selectedRowId = $derived.by(() => {
     const rowSelection = table.atoms.rowSelection.get();
     return Object.keys(rowSelection).find((id) => rowSelection[id]) ?? '';
@@ -72,11 +77,15 @@
     <caption><ST_Render value={caption} /></caption>
   {/if}
   {#if options.enableTableHead}
-    <ST_TableHead {table} />
+    <ST_TableHead columnVirtualizer={columnVirtualizer.current} {table} />
   {/if}
-  <ST_TableBody {scrollElement} {table} />
+  <ST_TableBody
+    columnVirtualizer={columnVirtualizer.current}
+    {scrollElement}
+    {table}
+  />
   {#if options.enableTableFooter}
-    <ST_TableFooter {table} />
+    <ST_TableFooter columnVirtualizer={columnVirtualizer.current} {table} />
   {/if}
 </table>
 {/snippet}

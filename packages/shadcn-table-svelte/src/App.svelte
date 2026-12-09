@@ -16,6 +16,9 @@
   } from './EditingDemo.svelte';
   import FiltersDemo from './FiltersDemo.svelte';
   import RowsDemo, { rowsVariants, type RowsVariant } from './RowsDemo.svelte';
+  import VirtualColumnsDemo, {
+    virtualColumnCount,
+  } from './VirtualColumnsDemo.svelte';
 
   const columns: ST_ColumnDef<Person>[] = [
     { accessorKey: 'firstName', footer: 'Total', header: 'First name' },
@@ -175,5 +178,11 @@
       Layout: grid, sticky header, compact pagination, stored view
     </h2>
     <ShadcnTable table={layout} />
+  </section>
+  <section class="flex flex-col gap-2">
+    <h2 class="text-lg font-semibold">
+      {virtualColumnCount} columns, virtualized, the first one pinned
+    </h2>
+    <VirtualColumnsDemo />
   </section>
 </main>

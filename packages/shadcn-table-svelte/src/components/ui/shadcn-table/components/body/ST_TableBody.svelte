@@ -6,6 +6,7 @@
   import ST_Render from '@/components/ui/shadcn-table/components/ST_Render.svelte';
   import ST_TableBodyRow from '@/components/ui/shadcn-table/components/body/ST_TableBodyRow.svelte';
   import {
+    type ST_ColumnVirtualizer,
     type ST_RowData,
     type ST_TableInstance,
     type TableBodyProps,
@@ -19,10 +20,12 @@
   } from '@/components/ui/shadcn-table/shared/utils/virtualization.utils';
 
   let {
+    columnVirtualizer,
     scrollElement,
     table,
     ...rest
   }: TableBodyProps & {
+    columnVirtualizer?: ST_ColumnVirtualizer;
     scrollElement: HTMLDivElement | null;
     table: ST_TableInstance<TData>;
   } = $props();
@@ -222,7 +225,13 @@
       style={bodyStyle(`top: ${stickyHeights.head - 1}px`)}
     >
       {#each topRows as row, staticRowIndex (row.id)}
-        <ST_TableBodyRow numRows={rows.length} {row} {staticRowIndex} {table} />
+        <ST_TableBodyRow
+          {columnVirtualizer}
+          numRows={rows.length}
+          {row}
+          {staticRowIndex}
+          {table}
+        />
       {/each}
     </tbody>
   {/if}
@@ -270,6 +279,7 @@
       {#each virtualRows as { staticRowIndex, virtualRow } (rows[staticRowIndex]?.id ?? virtualRow.key)}
         {#if rows[staticRowIndex]}
           <ST_TableBodyRow
+            {columnVirtualizer}
             measureElement={$virtualizer.measureElement}
             numRows={rows.length}
             {pinnedRowIds}
@@ -287,6 +297,7 @@
     {:else}
       {#each rows as row, staticRowIndex (row.id)}
         <ST_TableBodyRow
+          {columnVirtualizer}
           numRows={rows.length}
           {pinnedRowIds}
           {row}
@@ -304,7 +315,13 @@
       style={bodyStyle(`bottom: ${stickyHeights.footer - 1}px`)}
     >
       {#each bottomRows as row, staticRowIndex (row.id)}
-        <ST_TableBodyRow numRows={rows.length} {row} {staticRowIndex} {table} />
+        <ST_TableBodyRow
+          {columnVirtualizer}
+          numRows={rows.length}
+          {row}
+          {staticRowIndex}
+          {table}
+        />
       {/each}
     </tbody>
   {/if}

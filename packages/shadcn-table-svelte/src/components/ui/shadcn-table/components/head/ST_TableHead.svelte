@@ -2,6 +2,7 @@
   import { cn } from '@/lib/utils';
   import { attachRef } from '@/components/ui/shadcn-table/hooks/attachRef';
   import {
+    type ST_ColumnVirtualizer,
     type ST_RowData,
     type ST_TableInstance,
     type TableHeadProps,
@@ -13,9 +14,13 @@
   import { useST_DragAutoScroll } from '@/components/ui/shadcn-table/hooks/useST_DragAutoScroll.svelte';
 
   let {
+    columnVirtualizer,
     table,
     ...rest
-  }: TableHeadProps & { table: ST_TableInstance<TData> } = $props();
+  }: TableHeadProps & {
+    columnVirtualizer?: ST_ColumnVirtualizer;
+    table: ST_TableInstance<TData>;
+  } = $props();
 
   // The table instance is fixed for the component's life.
   // svelte-ignore state_referenced_locally
@@ -61,7 +66,7 @@
     </tr>
   {:else}
     {#each table.getHeaderGroups() as headerGroup (headerGroup.id)}
-      <ST_TableHeadRow {headerGroup} {table} />
+      <ST_TableHeadRow {columnVirtualizer} {headerGroup} {table} />
     {/each}
   {/if}
 </thead>

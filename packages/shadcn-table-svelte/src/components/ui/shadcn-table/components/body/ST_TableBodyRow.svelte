@@ -8,6 +8,7 @@
   import ST_TableBodyCell from '@/components/ui/shadcn-table/components/body/ST_TableBodyCell.svelte';
   import ST_TableDetailPanel from '@/components/ui/shadcn-table/components/body/ST_TableDetailPanel.svelte';
   import {
+    type ST_ColumnVirtualizer,
     type ST_RefObject,
     type ST_Row,
     type ST_RowData,
@@ -16,6 +17,7 @@
   } from '@/components/ui/shadcn-table/types';
 
   let {
+    columnVirtualizer,
     measureElement,
     numRows,
     pinnedRowIds,
@@ -27,6 +29,7 @@
     virtualRow,
     ...rest
   }: TableRowProps & {
+    columnVirtualizer?: ST_ColumnVirtualizer;
     measureElement?: (node: HTMLTableRowElement | null | undefined) => void;
     numRows?: number;
     /** The sticky pinned rows in the order the body shows them. */
@@ -102,6 +105,23 @@
     });
   });
 
+  const virtualColumns = $derived(columnVirtualizer?.virtualColumns);
+  const virtualPaddingLeft = $derived(columnVirtualizer?.virtualPaddingLeft);
+  const virtualPaddingRight = $derived(columnVirtualizer?.virtualPaddingRight);
+  const cells = $derived.by(() => {
+    const visibleCells = row.getVisibleCells();
+    return virtualColumns
+      ? virtualColumns.flatMap(({ index }) =>
+          visibleCells[index]
+            ? [{ cell: visibleCells[index], staticColumnIndex: index }]
+            : [],
+        )
+      : visibleCells.map((cell, staticColumnIndex) => ({
+          cell,
+          staticColumnIndex,
+        }));
+  });
+
   const rowRef: ST_RefObject<HTMLTableRowElement | null> = { current: null };
 
   const handleDragEnter = () => {
@@ -151,7 +171,10 @@
   style={[rowStyle, tableRowProps.props.style].filter(Boolean).join('; ') ||
     undefined}
 >
-  {#each row.getVisibleCells() as cell, staticColumnIndex (cell.id)}
+  {#if virtualPaddingLeft}
+    <td style="display: flex; width: {virtualPaddingLeft}px"></td>
+  {/if}
+  {#each cells as { cell, staticColumnIndex } (cell.id)}
     <ST_TableBodyCell
       {cell}
       {numRows}
@@ -161,6 +184,9 @@
       {table}
     />
   {/each}
+  {#if virtualPaddingRight}
+    <td style="display: flex; width: {virtualPaddingRight}px"></td>
+  {/if}
 </tr>
 {#if options.renderDetailPanel && !row.getIsGrouped()}
   <ST_TableDetailPanel {measureElement} {row} {staticRowIndex} {virtualRow} />

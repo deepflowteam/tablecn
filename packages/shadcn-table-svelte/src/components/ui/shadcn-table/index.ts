@@ -90,6 +90,7 @@ export {
   flashST_Highlight,
   useST_ColumnFlip,
 } from '@/components/ui/shadcn-table/hooks/useST_ColumnFlip.svelte';
+export { useST_ColumnVirtualizer } from '@/components/ui/shadcn-table/hooks/useST_ColumnVirtualizer.svelte';
 export { useST_DragAutoScroll } from '@/components/ui/shadcn-table/hooks/useST_DragAutoScroll.svelte';
 export { useST_RowFlip } from '@/components/ui/shadcn-table/hooks/useST_RowFlip.svelte';
 export { useST_TouchDrag } from '@/components/ui/shadcn-table/hooks/useST_TouchDrag.svelte';

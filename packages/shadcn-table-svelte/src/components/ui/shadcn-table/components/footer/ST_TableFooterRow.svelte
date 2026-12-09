@@ -1,6 +1,7 @@
 <script lang="ts" generics="TData extends ST_RowData">
   import { cn } from '@/lib/utils';
   import {
+    type ST_ColumnVirtualizer,
     type ST_HeaderGroup,
     type ST_RowData,
     type ST_TableInstance,
@@ -11,10 +12,12 @@
   import ST_TableFooterCell from '@/components/ui/shadcn-table/components/footer/ST_TableFooterCell.svelte';
 
   let {
+    columnVirtualizer,
     footerGroup,
     table,
     ...rest
   }: TableRowProps & {
+    columnVirtualizer?: ST_ColumnVirtualizer;
     footerGroup: ST_HeaderGroup<TData>;
     table: ST_TableInstance<TData>;
   } = $props();
@@ -26,6 +29,22 @@
     }),
     ...rest,
   });
+
+  const virtualColumns = $derived(columnVirtualizer?.virtualColumns);
+  const virtualPaddingLeft = $derived(columnVirtualizer?.virtualPaddingLeft);
+  const virtualPaddingRight = $derived(columnVirtualizer?.virtualPaddingRight);
+  const footers = $derived(
+    virtualColumns
+      ? virtualColumns.flatMap(({ index }) =>
+          footerGroup.headers[index]
+            ? [{ footer: footerGroup.headers[index], staticColumnIndex: index }]
+            : [],
+        )
+      : footerGroup.headers.map((footer, staticColumnIndex) => ({
+          footer,
+          staticColumnIndex,
+        })),
+  );
 </script>
 
 {#if hasFooterContent(footerGroup)}
@@ -37,8 +56,14 @@
       tableRowProps.class,
     )}
   >
-    {#each footerGroup.headers as footer, staticColumnIndex (footer.id)}
+    {#if virtualPaddingLeft}
+      <th style="display: flex; width: {virtualPaddingLeft}px"></th>
+    {/if}
+    {#each footers as { footer, staticColumnIndex } (footer.id)}
       <ST_TableFooterCell {footer} {staticColumnIndex} />
     {/each}
+    {#if virtualPaddingRight}
+      <th style="display: flex; width: {virtualPaddingRight}px"></th>
+    {/if}
   </tr>
 {/if}

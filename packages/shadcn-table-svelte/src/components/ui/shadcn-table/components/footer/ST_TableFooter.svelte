@@ -20,6 +20,7 @@
   import { cn } from '@/lib/utils';
   import { attachRef } from '@/components/ui/shadcn-table/hooks/attachRef';
   import {
+    type ST_ColumnVirtualizer,
     type ST_TableInstance,
     type TableFooterProps,
   } from '@/components/ui/shadcn-table/types';
@@ -27,9 +28,13 @@
   import ST_TableFooterRow from '@/components/ui/shadcn-table/components/footer/ST_TableFooterRow.svelte';
 
   let {
+    columnVirtualizer,
     table,
     ...rest
-  }: TableFooterProps & { table: ST_TableInstance<TData> } = $props();
+  }: TableFooterProps & {
+    columnVirtualizer?: ST_ColumnVirtualizer;
+    table: ST_TableInstance<TData>;
+  } = $props();
 
   const options = $derived(table.options);
   const tableFooterProps = $derived({
@@ -56,7 +61,7 @@
     )}
   >
     {#each footerGroups as footerGroup (footerGroup.id)}
-      <ST_TableFooterRow {footerGroup} {table} />
+      <ST_TableFooterRow {columnVirtualizer} {footerGroup} {table} />
     {/each}
   </tfoot>
 {/if}
