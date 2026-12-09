@@ -1,6 +1,7 @@
 import { ST_Default_Icons } from '@/components/ui/shadcn-table/icons';
 import { ST_Localization_EN } from '@/components/ui/shadcn-table/shared/locales/en';
 import {
+  type ST_Defaults,
   type ST_DefinedTableOptions,
   type ST_Row,
   type ST_RowData,
@@ -32,7 +33,8 @@ export const ST_DefaultDisplayColumn = {
 
 /**
  * The options with every default filled in. Pure: `createShadcnTable` calls it
- * inside a `$derived`, with the id it generated once.
+ * inside a `$derived`, with the id it generated once and the defaults of the
+ * nearest `ST_DefaultsProvider`.
  */
 export const getST_TableOptions = <TData extends ST_RowData>(
   {
@@ -109,13 +111,15 @@ export const getST_TableOptions = <TData extends ST_RowData>(
     showColumnDragHandle = false,
     ...rest
   }: ST_TableOptions<TData>,
-  generatedId: string,
+  { defaults, generatedId }: { defaults: ST_Defaults; generatedId: string },
 ): ST_DefinedTableOptions<TData> => {
   // The caller's own id, before a generated one fills in: the view settings
   // storage key needs one that is stable across reloads.
   const viewSettingsKeyInput = idProp;
   const id = idProp ?? generatedId;
-  const definedIcons = { ...ST_Default_Icons, ...icons };
+  // ST_Default_Icons, then the nearest ST_DefaultsProvider's icons, then the
+  // table's own icons option.
+  const definedIcons = { ...ST_Default_Icons, ...defaults.icons, ...icons };
   const definedLocalization = { ...ST_Localization_EN, ...localization };
   const definedDefaultColumn = { ...ST_DefaultColumn, ...defaultColumn };
   const definedDefaultDisplayColumn = {

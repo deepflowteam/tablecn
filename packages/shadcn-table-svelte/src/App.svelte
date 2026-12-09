@@ -6,6 +6,7 @@
     type ST_ColumnDef,
   } from '@/components/ui/shadcn-table';
   import { makePeople, type Person } from './data';
+  import DefaultsDemo from './DefaultsDemo.svelte';
   import DraggingDemo, {
     draggingVariants,
     type DraggingVariant,
@@ -184,5 +185,9 @@
       {virtualColumnCount} columns, virtualized, the first one pinned
     </h2>
     <VirtualColumnsDemo />
+  </section>
+  <section class="flex flex-col gap-2">
+    <h2 class="text-lg font-semibold">Defaults provider: a search icon</h2>
+    <DefaultsDemo />
   </section>
 </main>

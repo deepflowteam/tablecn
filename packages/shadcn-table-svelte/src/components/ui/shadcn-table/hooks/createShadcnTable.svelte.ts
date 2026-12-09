@@ -23,6 +23,7 @@ import {
   type ST_Features,
   stFeatures,
 } from '@/components/ui/shadcn-table/features/stFeatures';
+import { getST_Defaults } from '@/components/ui/shadcn-table/context/ST_DefaultsContext';
 import { ST_DEFAULT_VIEW_SETTINGS } from '@/components/ui/shadcn-table/features/stViewSettingsFeature';
 import { ST_AggregationFns } from '@/components/ui/shadcn-table/shared/fns/aggregationFns';
 import { ST_FilterFns } from '@/components/ui/shadcn-table/shared/fns/filterFns';
@@ -172,7 +173,10 @@ export function createShadcnTable<TData extends ST_RowData>(
   tableOptions: ST_TableOptions<TData>,
 ): ST_TableInstance<TData> {
   const id = `st-${++tableCount}`;
-  const defined = $derived(getST_TableOptions(tableOptions, id));
+  const defaults = getST_Defaults();
+  const defined = $derived(
+    getST_TableOptions(tableOptions, { defaults, generatedId: id }),
+  );
   const mountOptions = untrack(() => defined);
 
   const features = createFeatures(mountOptions);

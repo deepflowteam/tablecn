@@ -12,6 +12,8 @@ export * from '@/components/ui/shadcn-table/shared/fns/sortFns';
 
 export { createShadcnTable } from '@/components/ui/shadcn-table/hooks/createShadcnTable.svelte';
 export { getSTContext } from '@/components/ui/shadcn-table/context/ST_TableContext';
+export { getST_Defaults } from '@/components/ui/shadcn-table/context/ST_DefaultsContext';
+export { default as ST_DefaultsProvider } from '@/components/ui/shadcn-table/context/ST_DefaultsProvider.svelte';
 export { default as ShadcnTable } from '@/components/ui/shadcn-table/ShadcnTable.svelte';
 export { default as ST_Render } from '@/components/ui/shadcn-table/components/ST_Render.svelte';
 export {
