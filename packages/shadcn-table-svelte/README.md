@@ -87,6 +87,18 @@ layer beside Tailwind, or the parts lose their state variants (`data-checked`,
 
 `src/app.css` is the full example, with the theme tokens the parts read.
 
+Tailwind 4 must also scan the `.ts` files of `tablecn/`: many class strings
+live there, not in the `.svelte` files. A UI package whose Tailwind only sees
+`.svelte` files adds a source in its stylesheet, relative to it:
+
+```css
+@source '../lib/components/tablecn/**/*.ts';
+```
+
+Without it those classes are missing; for one, the overlay of a locked cell
+loses `after:pointer-events-none` and, invisible, blocks the group expand
+button.
+
 ## Usage
 
 Import the table by the full path of its index, as the shadcn-svelte parts do:
