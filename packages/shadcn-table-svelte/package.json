@@ -8,7 +8,9 @@
     "demo": "vite",
     "check": "svelte-check --tsconfig ./tsconfig.json --fail-on-warnings",
     "test": "vitest run",
-    "sync-core": "node scripts/sync-core.mjs"
+    "sync-core": "node scripts/sync-core.mjs",
+    "registry:build": "node scripts/registry.mjs",
+    "registry:check": "node scripts/registry.mjs --check"
   },
   "dependencies": {
     "@internationalized/date": "^3.12.0",

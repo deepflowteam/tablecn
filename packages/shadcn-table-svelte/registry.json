@@ -1,0 +1,958 @@
+{
+  "$schema": "https://shadcn-svelte.com/schema/registry.json",
+  "name": "shadcn-table-svelte",
+  "homepage": "https://github.com/deepflowteam/tablecn",
+  "aliases": {
+    "ui": "@/components/ui",
+    "utils": "@/lib/utils",
+    "lib": "@/lib",
+    "hooks": "@/hooks"
+  },
+  "items": [
+    {
+      "name": "shadcn-table",
+      "type": "registry:ui",
+      "title": "Shadcn Table (Svelte)",
+      "description": "A fully featured data table on TanStack Table and shadcn-svelte, ported from material-react-table. Lucide icons.",
+      "dependencies": [
+        "@lucide/svelte@^1.89.0",
+        "@tanstack/match-sorter-utils@8.19.4",
+        "@tanstack/svelte-store@0.12.4",
+        "@tanstack/svelte-table@9.3.2",
+        "@tanstack/svelte-virtual@3.11.2",
+        "bits-ui@^2.24.0",
+        "highlight-words@2.0.0"
+      ],
+      "registryDependencies": [
+        "alert",
+        "badge",
+        "button",
+        "checkbox",
+        "collapsible",
+        "command",
+        "dialog",
+        "dropdown-menu",
+        "field",
+        "input",
+        "input-group",
+        "label",
+        "local:date-picker",
+        "native-select",
+        "pagination",
+        "popover",
+        "progress",
+        "radio-group",
+        "select",
+        "separator",
+        "skeleton",
+        "slider",
+        "spinner",
+        "switch",
+        "tooltip"
+      ],
+      "devDependencies": [],
+      "files": [
+        {
+          "path": "src/components/ui/shadcn-table/ShadcnTable.svelte",
+          "type": "registry:ui",
+          "target": "shadcn-table/ShadcnTable.svelte"
+        },
+        {
+          "path": "src/components/ui/shadcn-table/components/ST_Render.svelte",
+          "type": "registry:ui",
+          "target": "shadcn-table/components/ST_Render.svelte"
+        },
+        {
+          "path": "src/components/ui/shadcn-table/components/body/ST_OverflowText.svelte",
+          "type": "registry:ui",
+          "target": "shadcn-table/components/body/ST_OverflowText.svelte"
+        },
+        {
+          "path": "src/components/ui/shadcn-table/components/body/ST_TableBody.svelte",
+          "type": "registry:ui",
+          "target": "shadcn-table/components/body/ST_TableBody.svelte"
+        },
+        {
+          "path": "src/components/ui/shadcn-table/components/body/ST_TableBodyCell.svelte",
+          "type": "registry:ui",
+          "target": "shadcn-table/components/body/ST_TableBodyCell.svelte"
+        },
+        {
+          "path": "src/components/ui/shadcn-table/components/body/ST_TableBodyCellValue.svelte",
+          "type": "registry:ui",
+          "target": "shadcn-table/components/body/ST_TableBodyCellValue.svelte"
+        },
+        {
+          "path": "src/components/ui/shadcn-table/components/body/ST_TableBodyRow.svelte",
+          "type": "registry:ui",
+          "target": "shadcn-table/components/body/ST_TableBodyRow.svelte"
+        },
+        {
+          "path": "src/components/ui/shadcn-table/components/body/ST_TableBodyRowGrabHandle.svelte",
+          "type": "registry:ui",
+          "target": "shadcn-table/components/body/ST_TableBodyRowGrabHandle.svelte"
+        },
+        {
+          "path": "src/components/ui/shadcn-table/components/body/ST_TableBodyRowPinButton.svelte",
+          "type": "registry:ui",
+          "target": "shadcn-table/components/body/ST_TableBodyRowPinButton.svelte"
+        },
+        {
+          "path": "src/components/ui/shadcn-table/components/body/ST_TableDetailPanel.svelte",
+          "type": "registry:ui",
+          "target": "shadcn-table/components/body/ST_TableDetailPanel.svelte"
+        },
+        {
+          "path": "src/components/ui/shadcn-table/components/buttons/ST_ColumnPinningButtons.svelte",
+          "type": "registry:ui",
+          "target": "shadcn-table/components/buttons/ST_ColumnPinningButtons.svelte"
+        },
+        {
+          "path": "src/components/ui/shadcn-table/components/buttons/ST_CopyButton.svelte",
+          "type": "registry:ui",
+          "target": "shadcn-table/components/buttons/ST_CopyButton.svelte"
+        },
+        {
+          "path": "src/components/ui/shadcn-table/components/buttons/ST_EditActionButtons.svelte",
+          "type": "registry:ui",
+          "target": "shadcn-table/components/buttons/ST_EditActionButtons.svelte"
+        },
+        {
+          "path": "src/components/ui/shadcn-table/components/buttons/ST_ExpandAllButton.svelte",
+          "type": "registry:ui",
+          "target": "shadcn-table/components/buttons/ST_ExpandAllButton.svelte"
+        },
+        {
+          "path": "src/components/ui/shadcn-table/components/buttons/ST_ExpandButton.svelte",
+          "type": "registry:ui",
+          "target": "shadcn-table/components/buttons/ST_ExpandButton.svelte"
+        },
+        {
+          "path": "src/components/ui/shadcn-table/components/buttons/ST_GrabHandleButton.svelte",
+          "type": "registry:ui",
+          "target": "shadcn-table/components/buttons/ST_GrabHandleButton.svelte"
+        },
+        {
+          "path": "src/components/ui/shadcn-table/components/buttons/ST_RowPinButton.svelte",
+          "type": "registry:ui",
+          "target": "shadcn-table/components/buttons/ST_RowPinButton.svelte"
+        },
+        {
+          "path": "src/components/ui/shadcn-table/components/buttons/ST_ShowHideColumnsButton.svelte",
+          "type": "registry:ui",
+          "target": "shadcn-table/components/buttons/ST_ShowHideColumnsButton.svelte"
+        },
+        {
+          "path": "src/components/ui/shadcn-table/components/buttons/ST_ToggleDensePaddingButton.svelte",
+          "type": "registry:ui",
+          "target": "shadcn-table/components/buttons/ST_ToggleDensePaddingButton.svelte"
+        },
+        {
+          "path": "src/components/ui/shadcn-table/components/buttons/ST_ToggleFiltersButton.svelte",
+          "type": "registry:ui",
+          "target": "shadcn-table/components/buttons/ST_ToggleFiltersButton.svelte"
+        },
+        {
+          "path": "src/components/ui/shadcn-table/components/buttons/ST_ToggleFullScreenButton.svelte",
+          "type": "registry:ui",
+          "target": "shadcn-table/components/buttons/ST_ToggleFullScreenButton.svelte"
+        },
+        {
+          "path": "src/components/ui/shadcn-table/components/buttons/ST_ToggleGlobalFilterButton.svelte",
+          "type": "registry:ui",
+          "target": "shadcn-table/components/buttons/ST_ToggleGlobalFilterButton.svelte"
+        },
+        {
+          "path": "src/components/ui/shadcn-table/components/buttons/ST_ToggleRowActionMenuButton.svelte",
+          "type": "registry:ui",
+          "target": "shadcn-table/components/buttons/ST_ToggleRowActionMenuButton.svelte"
+        },
+        {
+          "path": "src/components/ui/shadcn-table/components/buttons/ST_Tooltip.svelte",
+          "type": "registry:ui",
+          "target": "shadcn-table/components/buttons/ST_Tooltip.svelte"
+        },
+        {
+          "path": "src/components/ui/shadcn-table/components/buttons/ST_TooltipButton.svelte",
+          "type": "registry:ui",
+          "target": "shadcn-table/components/buttons/ST_TooltipButton.svelte"
+        },
+        {
+          "path": "src/components/ui/shadcn-table/components/footer/ST_TableFooter.svelte",
+          "type": "registry:ui",
+          "target": "shadcn-table/components/footer/ST_TableFooter.svelte"
+        },
+        {
+          "path": "src/components/ui/shadcn-table/components/footer/ST_TableFooterCell.svelte",
+          "type": "registry:ui",
+          "target": "shadcn-table/components/footer/ST_TableFooterCell.svelte"
+        },
+        {
+          "path": "src/components/ui/shadcn-table/components/footer/ST_TableFooterRow.svelte",
+          "type": "registry:ui",
+          "target": "shadcn-table/components/footer/ST_TableFooterRow.svelte"
+        },
+        {
+          "path": "src/components/ui/shadcn-table/components/head/ST_TableHead.svelte",
+          "type": "registry:ui",
+          "target": "shadcn-table/components/head/ST_TableHead.svelte"
+        },
+        {
+          "path": "src/components/ui/shadcn-table/components/head/ST_TableHeadCell.svelte",
+          "type": "registry:ui",
+          "target": "shadcn-table/components/head/ST_TableHeadCell.svelte"
+        },
+        {
+          "path": "src/components/ui/shadcn-table/components/head/ST_TableHeadCellColumnActionsButton.svelte",
+          "type": "registry:ui",
+          "target": "shadcn-table/components/head/ST_TableHeadCellColumnActionsButton.svelte"
+        },
+        {
+          "path": "src/components/ui/shadcn-table/components/head/ST_TableHeadCellFilterContainer.svelte",
+          "type": "registry:ui",
+          "target": "shadcn-table/components/head/ST_TableHeadCellFilterContainer.svelte"
+        },
+        {
+          "path": "src/components/ui/shadcn-table/components/head/ST_TableHeadCellFilterLabel.svelte",
+          "type": "registry:ui",
+          "target": "shadcn-table/components/head/ST_TableHeadCellFilterLabel.svelte"
+        },
+        {
+          "path": "src/components/ui/shadcn-table/components/head/ST_TableHeadCellGrabHandle.svelte",
+          "type": "registry:ui",
+          "target": "shadcn-table/components/head/ST_TableHeadCellGrabHandle.svelte"
+        },
+        {
+          "path": "src/components/ui/shadcn-table/components/head/ST_TableHeadCellLockedOverlay.svelte",
+          "type": "registry:ui",
+          "target": "shadcn-table/components/head/ST_TableHeadCellLockedOverlay.svelte"
+        },
+        {
+          "path": "src/components/ui/shadcn-table/components/head/ST_TableHeadCellResizeHandle.svelte",
+          "type": "registry:ui",
+          "target": "shadcn-table/components/head/ST_TableHeadCellResizeHandle.svelte"
+        },
+        {
+          "path": "src/components/ui/shadcn-table/components/head/ST_TableHeadCellSortLabel.svelte",
+          "type": "registry:ui",
+          "target": "shadcn-table/components/head/ST_TableHeadCellSortLabel.svelte"
+        },
+        {
+          "path": "src/components/ui/shadcn-table/components/head/ST_TableHeadRow.svelte",
+          "type": "registry:ui",
+          "target": "shadcn-table/components/head/ST_TableHeadRow.svelte"
+        },
+        {
+          "path": "src/components/ui/shadcn-table/components/inputs/ST_EditCellTextField.svelte",
+          "type": "registry:ui",
+          "target": "shadcn-table/components/inputs/ST_EditCellTextField.svelte"
+        },
+        {
+          "path": "src/components/ui/shadcn-table/components/inputs/ST_FilterCheckbox.svelte",
+          "type": "registry:ui",
+          "target": "shadcn-table/components/inputs/ST_FilterCheckbox.svelte"
+        },
+        {
+          "path": "src/components/ui/shadcn-table/components/inputs/ST_FilterRangeFields.svelte",
+          "type": "registry:ui",
+          "target": "shadcn-table/components/inputs/ST_FilterRangeFields.svelte"
+        },
+        {
+          "path": "src/components/ui/shadcn-table/components/inputs/ST_FilterRangeSlider.svelte",
+          "type": "registry:ui",
+          "target": "shadcn-table/components/inputs/ST_FilterRangeSlider.svelte"
+        },
+        {
+          "path": "src/components/ui/shadcn-table/components/inputs/ST_FilterTextField.svelte",
+          "type": "registry:ui",
+          "target": "shadcn-table/components/inputs/ST_FilterTextField.svelte"
+        },
+        {
+          "path": "src/components/ui/shadcn-table/components/inputs/ST_GlobalFilterTextField.svelte",
+          "type": "registry:ui",
+          "target": "shadcn-table/components/inputs/ST_GlobalFilterTextField.svelte"
+        },
+        {
+          "path": "src/components/ui/shadcn-table/components/inputs/ST_SelectCheckbox.svelte",
+          "type": "registry:ui",
+          "target": "shadcn-table/components/inputs/ST_SelectCheckbox.svelte"
+        },
+        {
+          "path": "src/components/ui/shadcn-table/components/menus/ST_ActionMenuItem.svelte",
+          "type": "registry:ui",
+          "target": "shadcn-table/components/menus/ST_ActionMenuItem.svelte"
+        },
+        {
+          "path": "src/components/ui/shadcn-table/components/menus/ST_CellActionMenu.svelte",
+          "type": "registry:ui",
+          "target": "shadcn-table/components/menus/ST_CellActionMenu.svelte"
+        },
+        {
+          "path": "src/components/ui/shadcn-table/components/menus/ST_ColumnActionMenu.svelte",
+          "type": "registry:ui",
+          "target": "shadcn-table/components/menus/ST_ColumnActionMenu.svelte"
+        },
+        {
+          "path": "src/components/ui/shadcn-table/components/menus/ST_FilterOptionMenu.svelte",
+          "type": "registry:ui",
+          "target": "shadcn-table/components/menus/ST_FilterOptionMenu.svelte"
+        },
+        {
+          "path": "src/components/ui/shadcn-table/components/menus/ST_RowActionMenu.svelte",
+          "type": "registry:ui",
+          "target": "shadcn-table/components/menus/ST_RowActionMenu.svelte"
+        },
+        {
+          "path": "src/components/ui/shadcn-table/components/menus/ST_ShowHideColumnsMenu.svelte",
+          "type": "registry:ui",
+          "target": "shadcn-table/components/menus/ST_ShowHideColumnsMenu.svelte"
+        },
+        {
+          "path": "src/components/ui/shadcn-table/components/menus/ST_ShowHideColumnsMenuItems.svelte",
+          "type": "registry:ui",
+          "target": "shadcn-table/components/menus/ST_ShowHideColumnsMenuItems.svelte"
+        },
+        {
+          "path": "src/components/ui/shadcn-table/components/modals/ST_EditRowModal.svelte",
+          "type": "registry:ui",
+          "target": "shadcn-table/components/modals/ST_EditRowModal.svelte"
+        },
+        {
+          "path": "src/components/ui/shadcn-table/components/table/ST_ScrollButtons.svelte",
+          "type": "registry:ui",
+          "target": "shadcn-table/components/table/ST_ScrollButtons.svelte"
+        },
+        {
+          "path": "src/components/ui/shadcn-table/components/table/ST_Table.svelte",
+          "type": "registry:ui",
+          "target": "shadcn-table/components/table/ST_Table.svelte"
+        },
+        {
+          "path": "src/components/ui/shadcn-table/components/table/ST_TableContainer.svelte",
+          "type": "registry:ui",
+          "target": "shadcn-table/components/table/ST_TableContainer.svelte"
+        },
+        {
+          "path": "src/components/ui/shadcn-table/components/table/ST_TableLayout.svelte",
+          "type": "registry:ui",
+          "target": "shadcn-table/components/table/ST_TableLayout.svelte"
+        },
+        {
+          "path": "src/components/ui/shadcn-table/components/table/ST_TableLoadingOverlay.svelte",
+          "type": "registry:ui",
+          "target": "shadcn-table/components/table/ST_TableLoadingOverlay.svelte"
+        },
+        {
+          "path": "src/components/ui/shadcn-table/components/table/ST_ViewPendingScript.svelte",
+          "type": "registry:ui",
+          "target": "shadcn-table/components/table/ST_ViewPendingScript.svelte"
+        },
+        {
+          "path": "src/components/ui/shadcn-table/components/toolbar/ST_BottomToolbar.svelte",
+          "type": "registry:ui",
+          "target": "shadcn-table/components/toolbar/ST_BottomToolbar.svelte"
+        },
+        {
+          "path": "src/components/ui/shadcn-table/components/toolbar/ST_ColumnIcon.svelte",
+          "type": "registry:ui",
+          "target": "shadcn-table/components/toolbar/ST_ColumnIcon.svelte"
+        },
+        {
+          "path": "src/components/ui/shadcn-table/components/toolbar/ST_ColumnPicker.svelte",
+          "type": "registry:ui",
+          "target": "shadcn-table/components/toolbar/ST_ColumnPicker.svelte"
+        },
+        {
+          "path": "src/components/ui/shadcn-table/components/toolbar/ST_FilterChip.svelte",
+          "type": "registry:ui",
+          "target": "shadcn-table/components/toolbar/ST_FilterChip.svelte"
+        },
+        {
+          "path": "src/components/ui/shadcn-table/components/toolbar/ST_FilterChips.svelte",
+          "type": "registry:ui",
+          "target": "shadcn-table/components/toolbar/ST_FilterChips.svelte"
+        },
+        {
+          "path": "src/components/ui/shadcn-table/components/toolbar/ST_FilterEditor.svelte",
+          "type": "registry:ui",
+          "target": "shadcn-table/components/toolbar/ST_FilterEditor.svelte"
+        },
+        {
+          "path": "src/components/ui/shadcn-table/components/toolbar/ST_FilterModeMenu.svelte",
+          "type": "registry:ui",
+          "target": "shadcn-table/components/toolbar/ST_FilterModeMenu.svelte"
+        },
+        {
+          "path": "src/components/ui/shadcn-table/components/toolbar/ST_FilterPickerButton.svelte",
+          "type": "registry:ui",
+          "target": "shadcn-table/components/toolbar/ST_FilterPickerButton.svelte"
+        },
+        {
+          "path": "src/components/ui/shadcn-table/components/toolbar/ST_FilterPickerPopover.svelte",
+          "type": "registry:ui",
+          "target": "shadcn-table/components/toolbar/ST_FilterPickerPopover.svelte"
+        },
+        {
+          "path": "src/components/ui/shadcn-table/components/toolbar/ST_HeaderFilterEditor.svelte",
+          "type": "registry:ui",
+          "target": "shadcn-table/components/toolbar/ST_HeaderFilterEditor.svelte"
+        },
+        {
+          "path": "src/components/ui/shadcn-table/components/toolbar/ST_LinearProgressBar.svelte",
+          "type": "registry:ui",
+          "target": "shadcn-table/components/toolbar/ST_LinearProgressBar.svelte"
+        },
+        {
+          "path": "src/components/ui/shadcn-table/components/toolbar/ST_SortPopover.svelte",
+          "type": "registry:ui",
+          "target": "shadcn-table/components/toolbar/ST_SortPopover.svelte"
+        },
+        {
+          "path": "src/components/ui/shadcn-table/components/toolbar/ST_TablePagination.svelte",
+          "type": "registry:ui",
+          "target": "shadcn-table/components/toolbar/ST_TablePagination.svelte"
+        },
+        {
+          "path": "src/components/ui/shadcn-table/components/toolbar/ST_ToolbarAlertBanner.svelte",
+          "type": "registry:ui",
+          "target": "shadcn-table/components/toolbar/ST_ToolbarAlertBanner.svelte"
+        },
+        {
+          "path": "src/components/ui/shadcn-table/components/toolbar/ST_ToolbarDropZone.svelte",
+          "type": "registry:ui",
+          "target": "shadcn-table/components/toolbar/ST_ToolbarDropZone.svelte"
+        },
+        {
+          "path": "src/components/ui/shadcn-table/components/toolbar/ST_ToolbarInternalButtons.svelte",
+          "type": "registry:ui",
+          "target": "shadcn-table/components/toolbar/ST_ToolbarInternalButtons.svelte"
+        },
+        {
+          "path": "src/components/ui/shadcn-table/components/toolbar/ST_TopToolbar.svelte",
+          "type": "registry:ui",
+          "target": "shadcn-table/components/toolbar/ST_TopToolbar.svelte"
+        },
+        {
+          "path": "src/components/ui/shadcn-table/components/toolbar/ST_ViewItemIcon.svelte",
+          "type": "registry:ui",
+          "target": "shadcn-table/components/toolbar/ST_ViewItemIcon.svelte"
+        },
+        {
+          "path": "src/components/ui/shadcn-table/components/toolbar/ST_ViewSettingsButton.svelte",
+          "type": "registry:ui",
+          "target": "shadcn-table/components/toolbar/ST_ViewSettingsButton.svelte"
+        },
+        {
+          "path": "src/components/ui/shadcn-table/components/toolbar/ST_ViewSettingsItems.svelte",
+          "type": "registry:ui",
+          "target": "shadcn-table/components/toolbar/ST_ViewSettingsItems.svelte"
+        },
+        {
+          "path": "src/components/ui/shadcn-table/context/ST_TableContext.ts",
+          "type": "registry:ui",
+          "target": "shadcn-table/context/ST_TableContext.ts"
+        },
+        {
+          "path": "src/components/ui/shadcn-table/features/stCellActionsFeature.ts",
+          "type": "registry:ui",
+          "target": "shadcn-table/features/stCellActionsFeature.ts"
+        },
+        {
+          "path": "src/components/ui/shadcn-table/features/stColumnDraggingFeature.ts",
+          "type": "registry:ui",
+          "target": "shadcn-table/features/stColumnDraggingFeature.ts"
+        },
+        {
+          "path": "src/components/ui/shadcn-table/features/stConfigFeature.ts",
+          "type": "registry:ui",
+          "target": "shadcn-table/features/stConfigFeature.ts"
+        },
+        {
+          "path": "src/components/ui/shadcn-table/features/stDensityFeature.ts",
+          "type": "registry:ui",
+          "target": "shadcn-table/features/stDensityFeature.ts"
+        },
+        {
+          "path": "src/components/ui/shadcn-table/features/stEditingFeature.ts",
+          "type": "registry:ui",
+          "target": "shadcn-table/features/stEditingFeature.ts"
+        },
+        {
+          "path": "src/components/ui/shadcn-table/features/stFeatures.ts",
+          "type": "registry:ui",
+          "target": "shadcn-table/features/stFeatures.ts"
+        },
+        {
+          "path": "src/components/ui/shadcn-table/features/stFilterChipsFeature.ts",
+          "type": "registry:ui",
+          "target": "shadcn-table/features/stFilterChipsFeature.ts"
+        },
+        {
+          "path": "src/components/ui/shadcn-table/features/stFilterModesFeature.ts",
+          "type": "registry:ui",
+          "target": "shadcn-table/features/stFilterModesFeature.ts"
+        },
+        {
+          "path": "src/components/ui/shadcn-table/features/stFullScreenFeature.ts",
+          "type": "registry:ui",
+          "target": "shadcn-table/features/stFullScreenFeature.ts"
+        },
+        {
+          "path": "src/components/ui/shadcn-table/features/stLoadingFeature.ts",
+          "type": "registry:ui",
+          "target": "shadcn-table/features/stLoadingFeature.ts"
+        },
+        {
+          "path": "src/components/ui/shadcn-table/features/stRefsFeature.ts",
+          "type": "registry:ui",
+          "target": "shadcn-table/features/stRefsFeature.ts"
+        },
+        {
+          "path": "src/components/ui/shadcn-table/features/stRowDraggingFeature.ts",
+          "type": "registry:ui",
+          "target": "shadcn-table/features/stRowDraggingFeature.ts"
+        },
+        {
+          "path": "src/components/ui/shadcn-table/features/stToolbarsFeature.ts",
+          "type": "registry:ui",
+          "target": "shadcn-table/features/stToolbarsFeature.ts"
+        },
+        {
+          "path": "src/components/ui/shadcn-table/features/stViewSettingsFeature.ts",
+          "type": "registry:ui",
+          "target": "shadcn-table/features/stViewSettingsFeature.ts"
+        },
+        {
+          "path": "src/components/ui/shadcn-table/hooks/attachRef.ts",
+          "type": "registry:ui",
+          "target": "shadcn-table/hooks/attachRef.ts"
+        },
+        {
+          "path": "src/components/ui/shadcn-table/hooks/createShadcnTable.svelte.ts",
+          "type": "registry:ui",
+          "target": "shadcn-table/hooks/createShadcnTable.svelte.ts"
+        },
+        {
+          "path": "src/components/ui/shadcn-table/hooks/display-columns/ST_RowActionsColumnCell.svelte",
+          "type": "registry:ui",
+          "target": "shadcn-table/hooks/display-columns/ST_RowActionsColumnCell.svelte"
+        },
+        {
+          "path": "src/components/ui/shadcn-table/hooks/display-columns/ST_RowActionsColumnHeader.svelte",
+          "type": "registry:ui",
+          "target": "shadcn-table/hooks/display-columns/ST_RowActionsColumnHeader.svelte"
+        },
+        {
+          "path": "src/components/ui/shadcn-table/hooks/display-columns/ST_RowExpandColumnCell.svelte",
+          "type": "registry:ui",
+          "target": "shadcn-table/hooks/display-columns/ST_RowExpandColumnCell.svelte"
+        },
+        {
+          "path": "src/components/ui/shadcn-table/hooks/display-columns/ST_RowExpandColumnHeader.svelte",
+          "type": "registry:ui",
+          "target": "shadcn-table/hooks/display-columns/ST_RowExpandColumnHeader.svelte"
+        },
+        {
+          "path": "src/components/ui/shadcn-table/hooks/display-columns/ST_RowNumbersColumnCell.svelte",
+          "type": "registry:ui",
+          "target": "shadcn-table/hooks/display-columns/ST_RowNumbersColumnCell.svelte"
+        },
+        {
+          "path": "src/components/ui/shadcn-table/hooks/display-columns/getST_RowActionsColumnDef.ts",
+          "type": "registry:ui",
+          "target": "shadcn-table/hooks/display-columns/getST_RowActionsColumnDef.ts"
+        },
+        {
+          "path": "src/components/ui/shadcn-table/hooks/display-columns/getST_RowDragColumnDef.ts",
+          "type": "registry:ui",
+          "target": "shadcn-table/hooks/display-columns/getST_RowDragColumnDef.ts"
+        },
+        {
+          "path": "src/components/ui/shadcn-table/hooks/display-columns/getST_RowExpandColumnDef.ts",
+          "type": "registry:ui",
+          "target": "shadcn-table/hooks/display-columns/getST_RowExpandColumnDef.ts"
+        },
+        {
+          "path": "src/components/ui/shadcn-table/hooks/display-columns/getST_RowNumbersColumnDef.ts",
+          "type": "registry:ui",
+          "target": "shadcn-table/hooks/display-columns/getST_RowNumbersColumnDef.ts"
+        },
+        {
+          "path": "src/components/ui/shadcn-table/hooks/display-columns/getST_RowPinningColumnDef.ts",
+          "type": "registry:ui",
+          "target": "shadcn-table/hooks/display-columns/getST_RowPinningColumnDef.ts"
+        },
+        {
+          "path": "src/components/ui/shadcn-table/hooks/display-columns/getST_RowSelectColumnDef.ts",
+          "type": "registry:ui",
+          "target": "shadcn-table/hooks/display-columns/getST_RowSelectColumnDef.ts"
+        },
+        {
+          "path": "src/components/ui/shadcn-table/hooks/display-columns/getST_RowSpacerColumnDef.ts",
+          "type": "registry:ui",
+          "target": "shadcn-table/hooks/display-columns/getST_RowSpacerColumnDef.ts"
+        },
+        {
+          "path": "src/components/ui/shadcn-table/hooks/getST_TableOptions.ts",
+          "type": "registry:ui",
+          "target": "shadcn-table/hooks/getST_TableOptions.ts"
+        },
+        {
+          "path": "src/components/ui/shadcn-table/hooks/useDropdownOptions.ts",
+          "type": "registry:ui",
+          "target": "shadcn-table/hooks/useDropdownOptions.ts"
+        },
+        {
+          "path": "src/components/ui/shadcn-table/hooks/useST_ColumnFlip.svelte.ts",
+          "type": "registry:ui",
+          "target": "shadcn-table/hooks/useST_ColumnFlip.svelte.ts"
+        },
+        {
+          "path": "src/components/ui/shadcn-table/hooks/useST_DebouncedCallback.ts",
+          "type": "registry:ui",
+          "target": "shadcn-table/hooks/useST_DebouncedCallback.ts"
+        },
+        {
+          "path": "src/components/ui/shadcn-table/hooks/useST_DragAutoScroll.svelte.ts",
+          "type": "registry:ui",
+          "target": "shadcn-table/hooks/useST_DragAutoScroll.svelte.ts"
+        },
+        {
+          "path": "src/components/ui/shadcn-table/hooks/useST_HorizontalOverflow.ts",
+          "type": "registry:ui",
+          "target": "shadcn-table/hooks/useST_HorizontalOverflow.ts"
+        },
+        {
+          "path": "src/components/ui/shadcn-table/hooks/useST_RowFlip.svelte.ts",
+          "type": "registry:ui",
+          "target": "shadcn-table/hooks/useST_RowFlip.svelte.ts"
+        },
+        {
+          "path": "src/components/ui/shadcn-table/hooks/useST_TouchDrag.svelte.ts",
+          "type": "registry:ui",
+          "target": "shadcn-table/hooks/useST_TouchDrag.svelte.ts"
+        },
+        {
+          "path": "src/components/ui/shadcn-table/hooks/useST_ViewPersistence.svelte.ts",
+          "type": "registry:ui",
+          "target": "shadcn-table/hooks/useST_ViewPersistence.svelte.ts"
+        },
+        {
+          "path": "src/components/ui/shadcn-table/icons.ts",
+          "type": "registry:ui",
+          "target": "shadcn-table/icons.ts"
+        },
+        {
+          "path": "src/components/ui/shadcn-table/index.ts",
+          "type": "registry:ui",
+          "target": "shadcn-table/index.ts"
+        },
+        {
+          "path": "src/components/ui/shadcn-table/shared/fns/aggregationFns.ts",
+          "type": "registry:ui",
+          "target": "shadcn-table/shared/fns/aggregationFns.ts"
+        },
+        {
+          "path": "src/components/ui/shadcn-table/shared/fns/filterFns.ts",
+          "type": "registry:ui",
+          "target": "shadcn-table/shared/fns/filterFns.ts"
+        },
+        {
+          "path": "src/components/ui/shadcn-table/shared/fns/sortFns.ts",
+          "type": "registry:ui",
+          "target": "shadcn-table/shared/fns/sortFns.ts"
+        },
+        {
+          "path": "src/components/ui/shadcn-table/shared/locales/ar.ts",
+          "type": "registry:ui",
+          "target": "shadcn-table/shared/locales/ar.ts"
+        },
+        {
+          "path": "src/components/ui/shadcn-table/shared/locales/az.ts",
+          "type": "registry:ui",
+          "target": "shadcn-table/shared/locales/az.ts"
+        },
+        {
+          "path": "src/components/ui/shadcn-table/shared/locales/bg.ts",
+          "type": "registry:ui",
+          "target": "shadcn-table/shared/locales/bg.ts"
+        },
+        {
+          "path": "src/components/ui/shadcn-table/shared/locales/cs.ts",
+          "type": "registry:ui",
+          "target": "shadcn-table/shared/locales/cs.ts"
+        },
+        {
+          "path": "src/components/ui/shadcn-table/shared/locales/da.ts",
+          "type": "registry:ui",
+          "target": "shadcn-table/shared/locales/da.ts"
+        },
+        {
+          "path": "src/components/ui/shadcn-table/shared/locales/de.ts",
+          "type": "registry:ui",
+          "target": "shadcn-table/shared/locales/de.ts"
+        },
+        {
+          "path": "src/components/ui/shadcn-table/shared/locales/el.ts",
+          "type": "registry:ui",
+          "target": "shadcn-table/shared/locales/el.ts"
+        },
+        {
+          "path": "src/components/ui/shadcn-table/shared/locales/en.ts",
+          "type": "registry:ui",
+          "target": "shadcn-table/shared/locales/en.ts"
+        },
+        {
+          "path": "src/components/ui/shadcn-table/shared/locales/es.ts",
+          "type": "registry:ui",
+          "target": "shadcn-table/shared/locales/es.ts"
+        },
+        {
+          "path": "src/components/ui/shadcn-table/shared/locales/et.ts",
+          "type": "registry:ui",
+          "target": "shadcn-table/shared/locales/et.ts"
+        },
+        {
+          "path": "src/components/ui/shadcn-table/shared/locales/fa.ts",
+          "type": "registry:ui",
+          "target": "shadcn-table/shared/locales/fa.ts"
+        },
+        {
+          "path": "src/components/ui/shadcn-table/shared/locales/fi.ts",
+          "type": "registry:ui",
+          "target": "shadcn-table/shared/locales/fi.ts"
+        },
+        {
+          "path": "src/components/ui/shadcn-table/shared/locales/fr.ts",
+          "type": "registry:ui",
+          "target": "shadcn-table/shared/locales/fr.ts"
+        },
+        {
+          "path": "src/components/ui/shadcn-table/shared/locales/he.ts",
+          "type": "registry:ui",
+          "target": "shadcn-table/shared/locales/he.ts"
+        },
+        {
+          "path": "src/components/ui/shadcn-table/shared/locales/hr.ts",
+          "type": "registry:ui",
+          "target": "shadcn-table/shared/locales/hr.ts"
+        },
+        {
+          "path": "src/components/ui/shadcn-table/shared/locales/hu.ts",
+          "type": "registry:ui",
+          "target": "shadcn-table/shared/locales/hu.ts"
+        },
+        {
+          "path": "src/components/ui/shadcn-table/shared/locales/hy.ts",
+          "type": "registry:ui",
+          "target": "shadcn-table/shared/locales/hy.ts"
+        },
+        {
+          "path": "src/components/ui/shadcn-table/shared/locales/id.ts",
+          "type": "registry:ui",
+          "target": "shadcn-table/shared/locales/id.ts"
+        },
+        {
+          "path": "src/components/ui/shadcn-table/shared/locales/it.ts",
+          "type": "registry:ui",
+          "target": "shadcn-table/shared/locales/it.ts"
+        },
+        {
+          "path": "src/components/ui/shadcn-table/shared/locales/ja.ts",
+          "type": "registry:ui",
+          "target": "shadcn-table/shared/locales/ja.ts"
+        },
+        {
+          "path": "src/components/ui/shadcn-table/shared/locales/ko.ts",
+          "type": "registry:ui",
+          "target": "shadcn-table/shared/locales/ko.ts"
+        },
+        {
+          "path": "src/components/ui/shadcn-table/shared/locales/mk.ts",
+          "type": "registry:ui",
+          "target": "shadcn-table/shared/locales/mk.ts"
+        },
+        {
+          "path": "src/components/ui/shadcn-table/shared/locales/nl.ts",
+          "type": "registry:ui",
+          "target": "shadcn-table/shared/locales/nl.ts"
+        },
+        {
+          "path": "src/components/ui/shadcn-table/shared/locales/no.ts",
+          "type": "registry:ui",
+          "target": "shadcn-table/shared/locales/no.ts"
+        },
+        {
+          "path": "src/components/ui/shadcn-table/shared/locales/np.ts",
+          "type": "registry:ui",
+          "target": "shadcn-table/shared/locales/np.ts"
+        },
+        {
+          "path": "src/components/ui/shadcn-table/shared/locales/pl.ts",
+          "type": "registry:ui",
+          "target": "shadcn-table/shared/locales/pl.ts"
+        },
+        {
+          "path": "src/components/ui/shadcn-table/shared/locales/pt-BR.ts",
+          "type": "registry:ui",
+          "target": "shadcn-table/shared/locales/pt-BR.ts"
+        },
+        {
+          "path": "src/components/ui/shadcn-table/shared/locales/pt.ts",
+          "type": "registry:ui",
+          "target": "shadcn-table/shared/locales/pt.ts"
+        },
+        {
+          "path": "src/components/ui/shadcn-table/shared/locales/ro.ts",
+          "type": "registry:ui",
+          "target": "shadcn-table/shared/locales/ro.ts"
+        },
+        {
+          "path": "src/components/ui/shadcn-table/shared/locales/ru.ts",
+          "type": "registry:ui",
+          "target": "shadcn-table/shared/locales/ru.ts"
+        },
+        {
+          "path": "src/components/ui/shadcn-table/shared/locales/sk.ts",
+          "type": "registry:ui",
+          "target": "shadcn-table/shared/locales/sk.ts"
+        },
+        {
+          "path": "src/components/ui/shadcn-table/shared/locales/sr-Cyrl-RS.ts",
+          "type": "registry:ui",
+          "target": "shadcn-table/shared/locales/sr-Cyrl-RS.ts"
+        },
+        {
+          "path": "src/components/ui/shadcn-table/shared/locales/sr-Latn-RS.ts",
+          "type": "registry:ui",
+          "target": "shadcn-table/shared/locales/sr-Latn-RS.ts"
+        },
+        {
+          "path": "src/components/ui/shadcn-table/shared/locales/sv.ts",
+          "type": "registry:ui",
+          "target": "shadcn-table/shared/locales/sv.ts"
+        },
+        {
+          "path": "src/components/ui/shadcn-table/shared/locales/tr.ts",
+          "type": "registry:ui",
+          "target": "shadcn-table/shared/locales/tr.ts"
+        },
+        {
+          "path": "src/components/ui/shadcn-table/shared/locales/uk.ts",
+          "type": "registry:ui",
+          "target": "shadcn-table/shared/locales/uk.ts"
+        },
+        {
+          "path": "src/components/ui/shadcn-table/shared/locales/vi.ts",
+          "type": "registry:ui",
+          "target": "shadcn-table/shared/locales/vi.ts"
+        },
+        {
+          "path": "src/components/ui/shadcn-table/shared/locales/zh-Hans.ts",
+          "type": "registry:ui",
+          "target": "shadcn-table/shared/locales/zh-Hans.ts"
+        },
+        {
+          "path": "src/components/ui/shadcn-table/shared/locales/zh-Hant.ts",
+          "type": "registry:ui",
+          "target": "shadcn-table/shared/locales/zh-Hant.ts"
+        },
+        {
+          "path": "src/components/ui/shadcn-table/shared/utils/cell.utils.ts",
+          "type": "registry:ui",
+          "target": "shadcn-table/shared/utils/cell.utils.ts"
+        },
+        {
+          "path": "src/components/ui/shadcn-table/shared/utils/column.utils.ts",
+          "type": "registry:ui",
+          "target": "shadcn-table/shared/utils/column.utils.ts"
+        },
+        {
+          "path": "src/components/ui/shadcn-table/shared/utils/displayColumn.utils.ts",
+          "type": "registry:ui",
+          "target": "shadcn-table/shared/utils/displayColumn.utils.ts"
+        },
+        {
+          "path": "src/components/ui/shadcn-table/shared/utils/drag.utils.ts",
+          "type": "registry:ui",
+          "target": "shadcn-table/shared/utils/drag.utils.ts"
+        },
+        {
+          "path": "src/components/ui/shadcn-table/shared/utils/filterOption.utils.ts",
+          "type": "registry:ui",
+          "target": "shadcn-table/shared/utils/filterOption.utils.ts"
+        },
+        {
+          "path": "src/components/ui/shadcn-table/shared/utils/filterSummary.utils.ts",
+          "type": "registry:ui",
+          "target": "shadcn-table/shared/utils/filterSummary.utils.ts"
+        },
+        {
+          "path": "src/components/ui/shadcn-table/shared/utils/pagination.utils.ts",
+          "type": "registry:ui",
+          "target": "shadcn-table/shared/utils/pagination.utils.ts"
+        },
+        {
+          "path": "src/components/ui/shadcn-table/shared/utils/row.utils.ts",
+          "type": "registry:ui",
+          "target": "shadcn-table/shared/utils/row.utils.ts"
+        },
+        {
+          "path": "src/components/ui/shadcn-table/shared/utils/style.utils.ts",
+          "type": "registry:ui",
+          "target": "shadcn-table/shared/utils/style.utils.ts"
+        },
+        {
+          "path": "src/components/ui/shadcn-table/shared/utils/tanstack.helpers.ts",
+          "type": "registry:ui",
+          "target": "shadcn-table/shared/utils/tanstack.helpers.ts"
+        },
+        {
+          "path": "src/components/ui/shadcn-table/shared/utils/utils.ts",
+          "type": "registry:ui",
+          "target": "shadcn-table/shared/utils/utils.ts"
+        },
+        {
+          "path": "src/components/ui/shadcn-table/shared/utils/viewSettingsStorage.utils.ts",
+          "type": "registry:ui",
+          "target": "shadcn-table/shared/utils/viewSettingsStorage.utils.ts"
+        },
+        {
+          "path": "src/components/ui/shadcn-table/shared/utils/virtualization.utils.ts",
+          "type": "registry:ui",
+          "target": "shadcn-table/shared/utils/virtualization.utils.ts"
+        },
+        {
+          "path": "src/components/ui/shadcn-table/types.ts",
+          "type": "registry:ui",
+          "target": "shadcn-table/types.ts"
+        }
+      ]
+    },
+    {
+      "name": "date-picker",
+      "type": "registry:component",
+      "title": "Date picker",
+      "description": "A date, datetime and time picker over the browser inputs, with a calendar popup for dates and ranges. The table date filters use it.",
+      "dependencies": [
+        "@internationalized/date@^3.12.0",
+        "@lucide/svelte@^1.89.0"
+      ],
+      "registryDependencies": [
+        "button",
+        "calendar",
+        "input-group",
+        "popover",
+        "range-calendar"
+      ],
+      "devDependencies": [],
+      "files": [
+        {
+          "path": "src/components/date-picker/date-picker.svelte",
+          "type": "registry:component",
+          "target": "date-picker/date-picker.svelte"
+        }
+      ]
+    }
+  ]
+}
