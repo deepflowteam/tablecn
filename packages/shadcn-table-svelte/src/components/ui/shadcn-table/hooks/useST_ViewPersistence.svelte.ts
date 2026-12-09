@@ -134,22 +134,31 @@ export const resetST_View = <TData extends ST_RowData>(
 };
 
 /**
- * With `persistViewSettings`, applies the stored view once in the browser,
- * clears the root's pending mark, and from then on saves every change of the view settings, density, column
- * visibility, order, pinning and rows per page. A page index change alone
- * saves nothing. A view equal to `initialState` removes the stored entry
- * instead. Call it during component init.
+ * With `persistViewSettings`, applies the stored view once per storage key in
+ * the browser, clears the root's pending mark, and from then on saves every
+ * change of the view settings, density, column visibility, order, pinning and
+ * rows per page. A page index change alone saves nothing. A view equal to
+ * `initialState` removes the stored entry instead. Call it during component
+ * init.
  */
 export const useST_ViewPersistence = <TData extends ST_RowData>(
   table: ST_CoreTableInstance<TData>,
 ) => {
+  // The key reads the leaf columns, which the restored view settings and a
+  // grouping change rebuild; a string `$derived` re-runs the effect only when
+  // the key itself changes.
+  const viewKey = $derived(getST_ViewSettingsKey(table));
+  let appliedKey: string | null = null;
   $effect(() => {
-    const key = getST_ViewSettingsKey(table);
+    const key = viewKey;
     if (!key) return;
     return untrack(() => {
-      const stored = readKnownView(table, key);
-      if (stored) applyView(table, stored);
-      table.refs.tableLayoutRef.current?.removeAttribute(ST_PENDING_ATTR);
+      if (appliedKey !== key) {
+        appliedKey = key;
+        const stored = readKnownView(table, key);
+        if (stored) applyView(table, stored);
+        table.refs.tableLayoutRef.current?.removeAttribute(ST_PENDING_ATTR);
+      }
       const save = () => {
         const view = readView(table);
         if (stableStringify(view) === stableStringify(readDefaultView(table))) {
