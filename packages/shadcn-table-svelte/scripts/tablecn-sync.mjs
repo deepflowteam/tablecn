@@ -15,8 +15,9 @@
  *   `components.json`.
  * - Only missing shadcn-svelte parts are added (`shadcn-svelte add`); parts
  *   you have are left alone.
- * - Only missing npm packages are added, with the project's package manager;
- *   versions you have are left alone.
+ * - npm packages are added when missing or raised when installed below the
+ *   version the table needs, with the project's package manager; a newer
+ *   version you have is left alone.
  * - The stylesheet of `components.json` gets an `@source` line for the
  *   table's `.ts` files once, because they hold Tailwind classes.
  *
@@ -189,7 +190,8 @@ if (missingParts.length)
     ...missingParts,
   ]);
 
-// 3. Missing npm packages only.
+// 3. npm packages that are missing, or installed below the version the
+// table needs; any newer version you have is kept.
 const have = {
   ...pkg.dependencies,
   ...pkg.devDependencies,
@@ -199,11 +201,29 @@ const nameOf = (dep) => {
   const at = dep.lastIndexOf('@');
   return at > 0 ? dep.slice(0, at) : dep;
 };
-const missingDeps = (item.dependencies ?? []).filter(
-  (dep) => !have[nameOf(dep)],
-);
-if (missingDeps.length)
-  run([packageManager[0], packageManager[1], ...missingDeps]);
+const versionOf = (range) =>
+  (range?.match(/(\d+)\.(\d+)\.(\d+)/) ?? []).slice(1).map(Number);
+const below = (a, b) => {
+  for (let i = 0; i < 3; i++) if (a[i] !== b[i]) return a[i] < b[i];
+  return false;
+};
+/** The version installed for `name`, from the nearest node_modules. */
+const installedVersion = (name) => {
+  for (let dir = cwd; ; dir = path.dirname(dir)) {
+    const file = path.join(dir, 'node_modules', name, 'package.json');
+    if (fs.existsSync(file)) return readJson(file).version;
+    if (path.dirname(dir) === dir) return null;
+  }
+};
+const neededDeps = (item.dependencies ?? []).filter((dep) => {
+  const name = nameOf(dep);
+  if (!have[name]) return true;
+  const need = versionOf(dep.slice(name.length + 1));
+  const got = versionOf(installedVersion(name) ?? have[name]);
+  return need.length === 3 && got.length === 3 && below(got, need);
+});
+if (neededDeps.length)
+  run([packageManager[0], packageManager[1], ...neededDeps]);
 
 // 4. Tailwind must scan the table's .ts files.
 const css = config.tailwind?.css && path.join(cwd, config.tailwind.css);
@@ -228,7 +248,7 @@ console.log(
   [
     'tablecn: done',
     missingParts.length && `parts added: ${missingParts.join(' ')}`,
-    missingDeps.length && `packages added: ${missingDeps.join(' ')}`,
+    neededDeps.length && `packages added or raised: ${neededDeps.join(' ')}`,
     sourceAdded && `@source added to ${config.tailwind.css}`,
   ]
     .filter(Boolean)

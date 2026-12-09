@@ -72,9 +72,9 @@ The script:
   finds the folder of the components alias through `$lib`, the `imports` map
   of package.json (`#lib/*`, SvelteKit 3) or, for a self reference such as
   `@acme/ui/components`, the `exports` map; `--dir <folder>` overrides it,
-- adds only the shadcn-svelte parts you do not have and only the npm packages
-  missing from package.json, with the package manager of the nearest
-  lockfile,
+- adds only the shadcn-svelte parts you do not have, and the npm packages
+  that are missing or installed below the version the table needs (a newer
+  one is kept), with the package manager of the nearest lockfile,
 - adds `@source "<path>/tablecn/**/*.ts";` to the stylesheet of
   `components.json` once (see App CSS).
 
