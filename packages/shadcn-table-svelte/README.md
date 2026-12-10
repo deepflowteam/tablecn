@@ -157,6 +157,29 @@ folder or extension.
 
 - Call `createShadcnTable` during component init. An option that changes is
   passed as a getter (`get data() { return people; }`), also inside `state`.
+- A slice in `state` is controlled, as in React: the table shows the caller's
+  value and hands every change to `on<Slice>Change`, which writes it back.
+  Whether a slice is controlled is fixed when the table is created, so a
+  controlled slice is in `state` from the start.
+
+  ```ts
+  import { functionalUpdate } from '@tanstack/svelte-table';
+
+  let pagination = $state.raw({ pageIndex: 0, pageSize: 10 });
+
+  const table = createShadcnTable({
+    columns,
+    data,
+    onPaginationChange: (updater) => {
+      pagination = functionalUpdate(updater, pagination);
+    },
+    state: {
+      get pagination() {
+        return pagination;
+      },
+    },
+  });
+  ```
 - State is read from `table.atoms.<slice>.get()`, which is reactive in a
   template, a `$derived` and an `$effect`.
 - `getSTContext()` returns the table of the nearest `ShadcnTable`.
